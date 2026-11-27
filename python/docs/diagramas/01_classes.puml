@@ -1,167 +1,120 @@
-@startuml classes
+@startuml 01_classes
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
 skinparam shadowing false
-skinparam defaultFontName Helvetica
-skinparam defaultFontSize 15
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
 skinparam class {
-  BackgroundColor #FFFFFF
-  BorderColor #333333
-  ArrowColor #444444
-  AttributeFontSize 14
-  FontStyle bold
-  BackgroundColor<<rotas>> #F2F2F0
-  BackgroundColor<<servico>> #EAF0F7
-  BackgroundColor<<repositorio>> #F2F2F0
+ BackgroundColor #FAFAFA
+ BorderColor #555555
 }
-hide circle
-title Diagrama de classes – CineFlow
-
-class App <<rotas>> {
-  + login()
-  + filmes()
-  + salas()
-  + sessoes()
-  + programacao()
-  + comprar(sessao_id)
-  + pagar(compra_id)
-}
-
-class ServicoSessao <<servico>> {
-  + calcular_fim(filme, inicio) : datetime
-  + ha_conflito(sala_id, inicio, fim) : bool
-  + programar(filme, sala, inicio, formato, preco) : Sessao
-}
-
-class ServicoCompra <<servico>> {
-  + abrir(sessao, assentos, cliente) : Compra
-  + definir_meias(compra, ids_meia) : float
-  + pagar(compra) : Pagamento
-  + liberar_expirados() : int
-}
-
-class Repositorio <<repositorio>> {
-  + buscar_usuario(email) : Usuario
-  + listar_filmes() : Filme[]
-  + listar_salas() : Sala[]
-  + listar_sessoes(data) : Sessao[]
-  + mapa_da_sessao(sessao_id) : SessaoAssento[]
-  + salvar(objeto) : int
-}
-
+left to right direction
 class Usuario {
-  + id : int
-  + nome : str
-  + email : str
-  + senha_hash : str
-  + perfil : str
-  + ativo : bool
-  --
-  + verificar_senha(senha) : bool
-  + eh_gerente() : bool
+ id: int
+ nome, email, senha_hash: str
+ perfil: str
+ ativo: bool
+ verificar_senha(senha): bool
+ eh_gerente(): bool
 }
-
 class Filme {
-  + id : int
-  + titulo : str
-  + genero : str
-  + duracao_min : int
-  + classificacao : str
-  + licenca_inicio : date
-  + licenca_fim : date
-  + ativo : bool
-  --
-  + licenca_cobre(data) : bool
+ id: int
+ titulo, genero, classificacao: str
+ duracao_min: int
+ licenca_inicio, licenca_fim: date
+ ativo: bool
+ licenca_cobre(dia): bool
 }
-
 class Sala {
-  + id : int
-  + nome : str
-  + fileiras : int
-  + assentos_por_fileira : int
-  + ativa : bool
-  --
-  + capacidade() : int
+ id: int
+ nome, situacao: str
+ fileiras, assentos_por_fileira: int
+ suporta_3d: bool
+ manutencao_ate: datetime?
+ capacidade(): int
 }
-
 class Assento {
-  + id : int
-  + sala_id : int
-  + fileira : str
-  + numero : int
-  --
-  + codigo() : str
+ id, sala_id, numero: int
+ fileira, tipo: str
+ codigo(): str
 }
-
 class Sessao {
-  + id : int
-  + filme_id : int
-  + sala_id : int
-  + inicio : datetime
-  + fim : datetime
-  + formato : str
-  + preco_inteira : float
-  + status : str
-  --
-  + preco_meia() : float
+ id, filme_id, sala_id: int
+ inicio, fim: datetime
+ formato, idioma, status: str
+ preco_base, preco_inteira: float
+ desconto_percentual: float
+ promocao_nome: str
+ preco_meia(): float
 }
-
 class SessaoAssento {
-  + id : int
-  + sessao_id : int
-  + assento_id : int
-  + status : str
-  + bloqueado_ate : datetime
-  --
-  + disponivel(agora) : bool
+ id, sessao_id, assento_id: int
+ status, tipo: str
+ bloqueado_ate: datetime?
+ reserva_compra_id: int?
+ disponivel(agora): bool
 }
-
 class Compra {
-  + id : int
-  + sessao_id : int
-  + cliente_nome : str
-  + total : float
-  + status : str
-  + criada_em : datetime
+ id, sessao_id: int
+ cliente_nome, token_acesso: str
+ total: float
+ status: str
+ criada_em, cancelada_em: datetime?
+ motivo_cancelamento: str
 }
-
 class Ingresso {
-  + id : int
-  + compra_id : int
-  + sessao_assento_id : int
-  + tipo : str
-  + valor : float
-  + codigo : str
-  --
-  + {static} gerar_codigo() : str
+ id, compra_id, sessao_assento_id: int
+ tipo, codigo: str
+ valor: float
+ utilizado_em: datetime?
+ operador_id: int?
+ gerar_codigo(): str
 }
-
 class Pagamento {
-  + id : int
-  + compra_id : int
-  + valor : float
-  + status : str
-  + transacao_id : str
-  --
-  + autorizar() : bool
+ id, compra_id: int
+ valor: float
+ status, transacao_id: str
+ criada_em: datetime?
+ estorno_de: int?
+ autorizar(): bool
 }
-
-Sala "1" *-- "0..*" Assento : planta >
-Sessao "0..*" --o "1" Filme : exibe >
-Sessao "0..*" --o "1" Sala : ocupa >
-Sessao "1" *-- "0..*" SessaoAssento : mapa >
-SessaoAssento "0..*" --o "1" Assento : origem >
-Compra "0..*" --o "1" Sessao : para >
-Compra "1" *-- "1..*" Ingresso : itens >
-Compra "1" *-- "0..*" Pagamento : tentativas >
-Ingresso "1" --o "1" SessaoAssento : ocupa >
-
-App ..> ServicoSessao
-App ..> ServicoCompra
-App ..> Repositorio
-App ..> Usuario : autentica
-ServicoSessao ..> Repositorio
-ServicoCompra ..> Repositorio
-
-App -[hidden]down- Usuario
-Repositorio -[hidden]down- Filme
-
+class Promocao {
+ id: int
+ nome: str
+ percentual: float
+ inicio, fim: date
+ dia_semana: int?
+ ativa: bool
+ aplica(dia): bool
+}
+class Auditoria {
+ id, usuario_id, entidade_id: int?
+ acao, entidade, detalhes, origem: str
+ criada_em: datetime
+}
+Sala "1" *-- "1..*" Assento : planta
+Sala "1" -- "0..*" Sessao
+Filme "1" -- "0..*" Sessao
+Sessao "1" *-- "1..*" SessaoAssento : mapa / cópia do tipo
+Assento "1" -- "0..*" SessaoAssento
+Sessao "1" -- "0..*" Compra
+Compra "1" *-- "1..*" Ingresso
+Compra "1" *-- "0..*" Pagamento
+Ingresso "0..*" --> "1" SessaoAssento
+Usuario "0..1" -- "0..*" Ingresso : valida
+Usuario "0..1" -- "0..*" Auditoria : executa
+Promocao ..> Sessao : copia nome e percentual\nao programar
+Pagamento "0..1" <-- "0..1" Pagamento : estorno_de
 @enduml

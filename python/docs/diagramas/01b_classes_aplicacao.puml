@@ -1,0 +1,72 @@
+@startuml 01b_classes_aplicacao
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+allowmixing
+left to right direction
+rectangle "Camada web: app.py\ncriar_app() / rotas Flask" as Web
+class ServicoCadastro {
+ salvar_filme(filme)
+ salvar_sala(sala)
+ definir_planta(sala_id, tipos)
+ cadastrar_usuario(...)
+ alternar_usuario(...)
+}
+class ServicoSessao {
+ calcular_fim(filme, inicio)
+ programar(...)
+ cancelar(sessao_id, motivo)
+}
+class ServicoCompra {
+ abrir(sessao, ids, nome)
+ definir_meias(compra, ids)
+ pagar(compra)
+ cancelar(compra_id, motivo)
+ liberar_expirados()
+}
+class Repositorio {
+ criar_tabelas()
+ transacao()
+ buscar_sessao(id)
+ buscar_compra(id)
+ salvar_sessao(sessao)
+ reservar_lugares(...)
+ confirmar_compra(...)
+ encerrar_compra(...)
+ marcar_utilizado(...)
+ relatorio_ocupacao(...)
+ auditar(...)
+}
+database SQLite
+Web --> ServicoCadastro
+Web --> ServicoSessao
+Web --> ServicoCompra
+ServicoCadastro --> Repositorio
+ServicoSessao --> Repositorio
+ServicoCompra --> Repositorio
+Web ..> Repositorio : consultas simples
+Repositorio --> SQLite : único módulo com SQL
+note bottom of Repositorio
+ Métodos podem receber a mesma conexão.
+ BEGIN IMMEDIATE + commit ou rollback.
+ Operação e auditoria são gravadas juntas.
+end note
+@enduml

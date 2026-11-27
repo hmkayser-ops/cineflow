@@ -1,47 +1,14 @@
-# CineFlow – versão em Python
+# CineFlow em Python - Sprint 3
 
-Sistema de gestão de cinema escrito em Python 3 com Flask e SQLite.
-Trabalho da disciplina de Laboratório de Engenharia de Software (Unilasalle).
+Esta é a implementação descrita no artigo final. Use `iniciar.bat` (Windows) ou `sh iniciar.sh` (macOS/Linux). Python 3.10 ou superior é necessário; a primeira instalação do Flask requer internet.
 
-## Como rodar
+Acesse http://127.0.0.1:5000. Contas de demonstração: `gerente@cineflow.test`, `atendente@cineflow.test` e `portaria@cineflow.test`, todas com senha `cineflow123`. Em bancos antigos, cadastre o operador pela tela Usuários.
 
-**macOS ou Linux:** `./iniciar.sh`
-**Windows:** dê dois cliques em `iniciar.bat`
+A inicialização conserva dados existentes e aplica a migração da Sprint 3. Para recriar os exemplos, feche o servidor e execute `resetar-dados.bat` ou `sh resetar-dados.sh`. Há confirmação e backup antes do reset.
 
-O script cria o ambiente virtual, instala o Flask, cria o banco com dados de
-demonstração e abre o sistema em http://127.0.0.1:5000.
+Testes no Windows: `.venv\Scripts\python -m unittest discover -s testes -v`.
+Testes em macOS/Linux: `./.venv/bin/python -m unittest discover -s testes -v`.
 
-Usuários de demonstração (senha `cineflow123`):
+Regras, limitações e instruções completas estão no README da pasta principal. O banco SQLite é local; pagamento e estorno são simulados. A chave de sessão é criada em `instance/chave_sessao`, ou fornecida pela variável `CINEFLOW_SECRET`. Os tempos de trailers e limpeza podem ser ajustados por `CINEFLOW_TRAILERS` e `CINEFLOW_LIMPEZA`.
 
-| Perfil | E-mail |
-|---|---|
-| Gerente do Cinema | gerente@cineflow.test |
-| Atendente de Bilheteria | atendente@cineflow.test |
-
-Para voltar os dados ao estado inicial: `./resetar-dados.sh`
-
-## Testes
-
-```
-./.venv/bin/python -m unittest discover -s testes -v
-```
-
-São 26 testes cobrindo as regras de negócio: cálculo do término da sessão,
-conflito de horário, geração da planta de assentos, bloqueio temporário de
-assentos, meia-entrada e pagamento aprovado e recusado.
-
-## Organização do código
-
-| Arquivo | O que tem |
-|---|---|
-| `modelos.py` | As classes do domínio, uma por tabela do banco |
-| `repositorio.py` | Todo o acesso ao SQLite. O resto do sistema não escreve SQL |
-| `servicos.py` | As regras de negócio: programar sessão e conduzir a compra |
-| `app.py` | As rotas do Flask: recebem o pedido e devolvem a tela |
-| `templates/` | As telas em HTML |
-| `dados_demo.py` | Recria o banco com filmes, salas e sessões de exemplo |
-| `docs/diagramas/` | Diagramas UML em PlantUML, com os PNG gerados |
-| `docs/telas/` | Capturas das telas do sistema |
-
-A ordem das camadas é sempre a mesma: `app.py` chama um serviço ou o
-repositório, o serviço chama o repositório, e só o repositório fala com o banco.
+As fontes UML e as imagens finais ficam em `docs/diagramas/`. A rotina de expiração é executada nas consultas de programação, mapa e compra, e antes das operações de compra; não existe tarefa de segundo plano.

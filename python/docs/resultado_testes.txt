@@ -1,0 +1,87 @@
+CineFlow - verificação da Sprint 3
+Data local: 27/11/2026 11:58:25
+Python: 3.13.5
+Comando: python -m unittest discover -s testes -v
+
+test_assento_de_outra_sessao_e_recusado (test_cineflow.TestComprarIngresso.test_assento_de_outra_sessao_e_recusado) ... ok
+test_bloqueio_vencido_libera_o_assento (test_cineflow.TestComprarIngresso.test_bloqueio_vencido_libera_o_assento) ... ok
+test_compra_bloqueia_os_assentos_escolhidos (test_cineflow.TestComprarIngresso.test_compra_bloqueia_os_assentos_escolhidos) ... ok
+test_compra_sem_assento_e_recusada (test_cineflow.TestComprarIngresso.test_compra_sem_assento_e_recusada) ... ok
+test_compra_sem_nome_e_recusada (test_cineflow.TestComprarIngresso.test_compra_sem_nome_e_recusada) ... ok
+test_meia_entrada_reduz_o_total (test_cineflow.TestComprarIngresso.test_meia_entrada_reduz_o_total) ... ok
+test_nao_paga_duas_vezes_a_mesma_compra (test_cineflow.TestComprarIngresso.test_nao_paga_duas_vezes_a_mesma_compra) ... ok
+test_pagamento_aprovado_emite_ingressos_e_ocupa_assentos (test_cineflow.TestComprarIngresso.test_pagamento_aprovado_emite_ingressos_e_ocupa_assentos) ... ok
+test_pagamento_recusado_nao_ocupa_assento (test_cineflow.TestComprarIngresso.test_pagamento_recusado_nao_ocupa_assento) ... ok
+test_segundo_cliente_nao_pega_assento_ja_bloqueado (test_cineflow.TestComprarIngresso.test_segundo_cliente_nao_pega_assento_ja_bloqueado) ... ok
+test_total_inicial_e_a_soma_das_inteiras (test_cineflow.TestComprarIngresso.test_total_inicial_e_a_soma_das_inteiras) ... ok
+test_aprova_valor_comum (test_cineflow.TestGatewaySimulado.test_aprova_valor_comum) ... ok
+test_recusa_valor_terminado_em_99_centavos (test_cineflow.TestGatewaySimulado.test_recusa_valor_terminado_em_99_centavos) ... ok
+test_assento_bloqueado_vencido_volta_a_ficar_disponivel (test_cineflow.TestModelos.test_assento_bloqueado_vencido_volta_a_ficar_disponivel) ... ok
+test_capacidade_da_sala_e_fileiras_vezes_assentos (test_cineflow.TestModelos.test_capacidade_da_sala_e_fileiras_vezes_assentos) ... ok
+test_codigo_do_ingresso_e_unico (test_cineflow.TestModelos.test_codigo_do_ingresso_e_unico) ... ok
+test_licenca_cobre_apenas_o_periodo (test_cineflow.TestModelos.test_licenca_cobre_apenas_o_periodo) ... ok
+test_meia_entrada_e_metade_da_inteira (test_cineflow.TestModelos.test_meia_entrada_e_metade_da_inteira) ... ok
+test_planta_gerada_com_letra_e_numero (test_cineflow.TestModelos.test_planta_gerada_com_letra_e_numero) ... ok
+test_conflito_de_horario_na_mesma_sala (test_cineflow.TestProgramarSessao.test_conflito_de_horario_na_mesma_sala) ... ok
+test_fim_soma_trailers_duracao_e_limpeza (test_cineflow.TestProgramarSessao.test_fim_soma_trailers_duracao_e_limpeza) ... ok
+test_mapa_de_assentos_e_criado_junto (test_cineflow.TestProgramarSessao.test_mapa_de_assentos_e_criado_junto) ... ok
+test_nao_programa_fora_da_licenca (test_cineflow.TestProgramarSessao.test_nao_programa_fora_da_licenca) ... ok
+test_nao_programa_no_passado (test_cineflow.TestProgramarSessao.test_nao_programa_no_passado) ... ok
+test_preco_precisa_ser_positivo (test_cineflow.TestProgramarSessao.test_preco_precisa_ser_positivo) ... ok
+test_sessao_logo_depois_da_outra_e_aceita (test_cineflow.TestProgramarSessao.test_sessao_logo_depois_da_outra_e_aceita) ... ok
+test_bloqueio_e_separado_por_origem (test_sprint3.TestAutenticacao.test_bloqueio_e_separado_por_origem) ... ok
+test_cinco_falhas_bloqueiam_e_janela_expira (test_sprint3.TestAutenticacao.test_cinco_falhas_bloqueiam_e_janela_expira) ... ok
+test_gerente_nao_desativa_a_propria_conta (test_sprint3.TestAutenticacao.test_gerente_nao_desativa_a_propria_conta) ... ok
+test_usuario_inativo_nao_entra (test_sprint3.TestAutenticacao.test_usuario_inativo_nao_entra) ... ok
+test_cancelamento_exige_motivo (test_sprint3.TestCancelamento.test_cancelamento_exige_motivo) ... ok
+test_cancelamento_repetido_nao_estorna_duas_vezes (test_sprint3.TestCancelamento.test_cancelamento_repetido_nao_estorna_duas_vezes) ... ok
+test_cancelamento_repetido_nao_libera_assento_revendido (test_sprint3.TestCancelamento.test_cancelamento_repetido_nao_libera_assento_revendido) ... ok
+test_cancelamentos_simultaneos_geram_um_estorno (test_sprint3.TestCancelamento.test_cancelamentos_simultaneos_geram_um_estorno) ... ok
+test_cancelar_aberta_nao_cria_estorno (test_sprint3.TestCancelamento.test_cancelar_aberta_nao_cria_estorno) ... ok
+test_cancelar_paga_estorna_libera_e_preserva_aprovacao (test_sprint3.TestCancelamento.test_cancelar_paga_estorna_libera_e_preserva_aprovacao) ... ok
+test_nao_cancela_apos_inicio (test_sprint3.TestCancelamento.test_nao_cancela_apos_inicio) ... ok
+test_nao_cancela_ingresso_utilizado (test_sprint3.TestCancelamento.test_nao_cancela_ingresso_utilizado) ... ok
+test_atendente_nao_valida_ingresso (test_sprint3.TestPortaria.test_atendente_nao_valida_ingresso) ... ok
+test_cancelamento_e_entrada_simultaneos_nao_deixam_cancelada_utilizada (test_sprint3.TestPortaria.test_cancelamento_e_entrada_simultaneos_nao_deixam_cancelada_utilizada) ... ok
+test_codigo_inexistente_e_auditado (test_sprint3.TestPortaria.test_codigo_inexistente_e_auditado) ... ok
+test_compra_aberta_nao_entra (test_sprint3.TestPortaria.test_compra_aberta_nao_entra) ... ok
+test_compra_cancelada_nao_entra (test_sprint3.TestPortaria.test_compra_cancelada_nao_entra) ... ok
+test_ingresso_de_outra_sessao_nao_entra (test_sprint3.TestPortaria.test_ingresso_de_outra_sessao_nao_entra) ... ok
+test_ingresso_pago_e_aceito_uma_vez (test_sprint3.TestPortaria.test_ingresso_pago_e_aceito_uma_vez) ... ok
+test_leituras_simultaneas_autorizam_so_uma_entrada (test_sprint3.TestPortaria.test_leituras_simultaneas_autorizam_so_uma_entrada) ... ok
+test_nao_aceita_fora_da_janela_de_entrada (test_sprint3.TestPortaria.test_nao_aceita_fora_da_janela_de_entrada) ... ok
+test_desconto_invalido_e_recusado (test_sprint3.TestPromocoesRelatorio.test_desconto_invalido_e_recusado) ... ok
+test_promocao_aplica_na_inteira_e_meia_com_snapshot (test_sprint3.TestPromocoesRelatorio.test_promocao_aplica_na_inteira_e_meia_com_snapshot) ... ok
+test_promocao_de_outro_dia_e_recusada (test_sprint3.TestPromocoesRelatorio.test_promocao_de_outro_dia_e_recusada) ... ok
+test_promocao_fora_da_vigencia_e_recusada (test_sprint3.TestPromocoesRelatorio.test_promocao_fora_da_vigencia_e_recusada) ... ok
+test_relatorio_exclui_canceladas_e_reservas (test_sprint3.TestPromocoesRelatorio.test_relatorio_exclui_canceladas_e_reservas) ... ok
+test_relatorio_ocupacao_total_e_ponderada_e_filtros_funcionam (test_sprint3.TestPromocoesRelatorio.test_relatorio_ocupacao_total_e_ponderada_e_filtros_funcionam) ... ok
+test_relatorio_periodo_invertido_e_recusado (test_sprint3.TestPromocoesRelatorio.test_relatorio_periodo_invertido_e_recusado) ... ok
+test_relatorio_preserva_sessao_sem_vendas_e_exclui_cancelada_do_total (test_sprint3.TestPromocoesRelatorio.test_relatorio_preserva_sessao_sem_vendas_e_exclui_cancelada_do_total) ... ok
+test_corredor_nao_e_vendido_nem_entra_na_capacidade (test_sprint3.TestRegressoes.test_corredor_nao_e_vendido_nem_entra_na_capacidade) ... ok
+test_excluir_filme_com_sessao_desativa_e_preserva_sessao (test_sprint3.TestRegressoes.test_excluir_filme_com_sessao_desativa_e_preserva_sessao) ... ok
+test_filme_duplicado_e_recusado_sem_criar_novo_registro (test_sprint3.TestRegressoes.test_filme_duplicado_e_recusado_sem_criar_novo_registro) ... ok
+test_migracao_do_esquema_sprint2_preserva_compra_e_associa_reserva (test_sprint3.TestRegressoes.test_migracao_do_esquema_sprint2_preserva_compra_e_associa_reserva) ... ok
+test_migracao_e_repetivel_preserva_dados (test_sprint3.TestRegressoes.test_migracao_e_repetivel_preserva_dados) ... ok
+test_nao_cancela_sessao_com_compra_paga (test_sprint3.TestRegressoes.test_nao_cancela_sessao_com_compra_paga) ... ok
+test_nao_vende_sessao_cancelada (test_sprint3.TestRegressoes.test_nao_vende_sessao_cancelada) ... ok
+test_objeto_compra_desatualizado_nao_altera_meia_de_compra_paga (test_sprint3.TestRegressoes.test_objeto_compra_desatualizado_nao_altera_meia_de_compra_paga) ... ok
+test_pagamentos_simultaneos_geram_uma_aprovacao (test_sprint3.TestRegressoes.test_pagamentos_simultaneos_geram_uma_aprovacao) ... ok
+test_planta_futura_nao_pode_ser_alterada (test_sprint3.TestRegressoes.test_planta_futura_nao_pode_ser_alterada) ... ok
+test_reserva_vencida_nao_paga_e_nao_afeta_novo_comprador (test_sprint3.TestRegressoes.test_reserva_vencida_nao_paga_e_nao_afeta_novo_comprador) ... ok
+test_reservas_simultaneas_nao_vendem_o_mesmo_lugar (test_sprint3.TestRegressoes.test_reservas_simultaneas_nao_vendem_o_mesmo_lugar) ... ok
+test_sala_sem_3d_recusa_3d (test_sprint3.TestRegressoes.test_sala_sem_3d_recusa_3d) ... ok
+test_atendente_nao_acessa_gerencia_ou_portaria (test_sprint3.TestWeb.test_atendente_nao_acessa_gerencia_ou_portaria) ... ok
+test_chaves_com_unicode_sao_negadas_sem_erro_interno (test_sprint3.TestWeb.test_chaves_com_unicode_sao_negadas_sem_erro_interno) ... ok
+test_cliente_precisa_da_chave_para_abrir_e_cancelar_compra (test_sprint3.TestWeb.test_cliente_precisa_da_chave_para_abrir_e_cancelar_compra) ... ok
+test_fluxo_http_reserva_meia_pagamento_cancelamento (test_sprint3.TestWeb.test_fluxo_http_reserva_meia_pagamento_cancelamento) ... ok
+test_formulario_sem_csrf_e_negado (test_sprint3.TestWeb.test_formulario_sem_csrf_e_negado) ... ok
+test_gerente_abre_todas_as_telas (test_sprint3.TestWeb.test_gerente_abre_todas_as_telas) ... ok
+test_portaria_nao_acessa_gerencia (test_sprint3.TestWeb.test_portaria_nao_acessa_gerencia) ... ok
+test_relatorio_csv_reflete_compras_pagas (test_sprint3.TestWeb.test_relatorio_csv_reflete_compras_pagas) ... ok
+test_sessao_aberta_perde_acesso_apos_desativacao (test_sprint3.TestWeb.test_sessao_aberta_perde_acesso_apos_desativacao) ... ok
+
+----------------------------------------------------------------------
+Ran 77 tests in 27.403s
+
+OK

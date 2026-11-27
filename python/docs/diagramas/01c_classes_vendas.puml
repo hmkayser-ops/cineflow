@@ -1,0 +1,99 @@
+@startuml 01c_classes_vendas
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+left to right direction
+hide circle
+class Compra {
+ id: int
+ sessao_id: int
+ cliente_nome: str
+ token_acesso: str
+ total: float
+ status: str
+ criada_em: datetime
+ cancelada_em: datetime?
+ motivo_cancelamento: str
+}
+class Ingresso {
+ id: int
+ compra_id: int
+ sessao_assento_id: int
+ tipo: str
+ valor: float
+ codigo: str
+ utilizado_em: datetime?
+ operador_id: int?
+ gerar_codigo(): str
+}
+class Pagamento {
+ id: int
+ compra_id: int
+ valor: float
+ status: str
+ transacao_id: str
+ criada_em: datetime?
+ estorno_de: int?
+ autorizar(): bool
+}
+class Usuario {
+ id: int
+ nome: str
+ email: str
+ senha_hash: str
+ perfil: str
+ ativo: bool
+ verificar_senha(senha): bool
+ eh_gerente(): bool
+}
+class Auditoria {
+ id: int
+ usuario_id: int?
+ acao: str
+ entidade: str
+ entidade_id: int?
+ detalhes: str
+ criada_em: datetime
+ origem: str
+}
+class Promocao {
+ id: int
+ nome: str
+ percentual: float
+ inicio: date
+ fim: date
+ dia_semana: int?
+ ativa: bool
+ aplica(dia): bool
+}
+Compra "1" *-- "1..*" Ingresso
+Compra "1" *-- "0..*" Pagamento
+Usuario "0..1" -- "0..*" Ingresso : valida
+Usuario "0..1" -- "0..*" Auditoria : executa
+Pagamento "0..1" <-- "0..1" Pagamento : estorno_de
+Promocao -[hidden]-> Compra
+note bottom of Promocao
+ A sessão guarda uma cópia do
+ nome e do percentual aplicado.
+ Não há referência obrigatória
+ à promoção original.
+end note
+@enduml

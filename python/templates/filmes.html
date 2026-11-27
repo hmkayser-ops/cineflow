@@ -1,41 +1,21 @@
 {% extends 'base.html' %}
 {% block titulo %}Filmes · CineFlow{% endblock %}
 {% block conteudo %}
-<h1>Filmes</h1>
-<p class="ajuda">A duração entra no cálculo do término das sessões, e o período de licença limita as datas em que o filme pode ser programado.</p>
-<table>
-  <tr><th>Título</th><th>Gênero</th><th>Duração</th><th>Classificação</th>
-      <th>Licença</th><th>Situação</th><th></th></tr>
-  {% for f in filmes %}
-  <tr>
-    <td>{{ f.titulo }}</td><td>{{ f.genero }}</td><td>{{ f.duracao_min }} min</td>
-    <td>{{ f.classificacao }}</td>
-    <td>{{ f.licenca_inicio.strftime('%d/%m/%y') }} a {{ f.licenca_fim.strftime('%d/%m/%y') }}</td>
-    <td>{{ 'ativo' if f.ativo else 'inativo' }}</td>
-    <td><form method="post" action="{{ url_for('filme_excluir', filme_id=f.id) }}">
-        <button class="secundario" style="margin:0;padding:3px 8px;">Excluir</button></form></td>
-  </tr>
-  {% endfor %}
-</table>
-<h2>Cadastrar filme</h2>
+<h1>Filmes</h1><p class="ajuda">A duração e a licença de exibição são conferidas ao programar sessões.</p>
+<form method="get"><label>Buscar por título ou gênero<input name="busca" value="{{ request.args.get('busca','') }}"></label><button class="secundario">Buscar</button></form>
+<div class="tabela"><table><tr><th>Título / gênero</th><th>Duração / classificação</th><th>Licença</th><th>Situação</th><th>Ações</th></tr>
+{% for f in filmes %}<tr><td>{{ f.titulo }}<br>{{ f.genero }}</td><td>{{ f.duracao_min }} min / {{ f.classificacao }}</td><td>{{ f.licenca_inicio.strftime('%d/%m/%y') }} a {{ f.licenca_fim.strftime('%d/%m/%y') }}</td><td>{{ 'ativo' if f.ativo else 'inativo' }}</td><td><a href="{{ url_for('filmes',editar=f.id) }}">Editar</a><form method="post" action="{{ url_for('filme_excluir',filme_id=f.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="secundario">Excluir / desativar</button></form></td></tr>{% endfor %}
+</table></div>
+<h2>{{ 'Editar' if editar else 'Cadastrar' }} filme</h2>
 <form class="caixa" method="post" action="{{ url_for('filme_novo') }}">
-  <label>Título</label><input name="titulo" required>
-  <div class="linha">
-    <div><label>Gênero</label>
-      <select name="genero">
-        {% for g in ['Ação','Animação','Aventura','Comédia','Drama','Ficção científica','Suspense','Terror'] %}
-        <option>{{ g }}</option>{% endfor %}
-      </select></div>
-    <div><label>Duração (min)</label><input name="duracao_min" type="number" value="120" required></div>
-    <div><label>Classificação</label>
-      <select name="classificacao">
-        {% for c in ['L','10','12','14','16','18'] %}<option>{{ c }}</option>{% endfor %}
-      </select></div>
-  </div>
-  <div class="linha">
-    <div><label>Licença de</label><input name="licenca_inicio" type="date" required></div>
-    <div><label>até</label><input name="licenca_fim" type="date" required></div>
-  </div>
-  <button type="submit">Cadastrar</button>
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ editar.id if editar else '' }}">
+<label>Título<input name="titulo" maxlength="150" required value="{{ editar.titulo if editar else '' }}"></label>
+<div class="linha"><div><label>Gênero<input name="genero" maxlength="80" required value="{{ editar.genero if editar else '' }}"></label></div>
+<div><label>Duração (min)<input name="duracao_min" type="number" min="1" max="600" value="{{ editar.duracao_min if editar else 120 }}" required></label></div>
+<div><label>Classificação<select name="classificacao">{% for c in ['L','10','12','14','16','18'] %}<option {% if editar and editar.classificacao==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label></div></div>
+<div class="linha"><div><label>Licença de<input name="licenca_inicio" type="date" required value="{{ editar.licenca_inicio if editar else '' }}"></label></div>
+<div><label>Até<input name="licenca_fim" type="date" required value="{{ editar.licenca_fim if editar else '' }}"></label></div>
+<div><label>Situação<select name="ativo"><option value="1">Ativo</option><option value="0" {% if editar and not editar.ativo %}selected{% endif %}>Inativo</option></select></label></div></div>
+<button>Salvar filme</button>{% if editar %} <a href="{{ url_for('filmes') }}">Cancelar edição</a>{% endif %}
 </form>
 {% endblock %}

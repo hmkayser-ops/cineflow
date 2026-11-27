@@ -1,0 +1,23 @@
+{
+  "resultado": "OK",
+  "capturas": 15,
+  "verificacoes": [
+    "cadastro de promoção",
+    "programação com desconto",
+    "reserva pública com chave",
+    "meia promocional",
+    "pagamento",
+    "cancelamento e estorno",
+    "entrada autorizada",
+    "recusa de ingresso reutilizado",
+    "recusa de ingresso cancelado",
+    "recusa de cancelamento após uso",
+    "relatório e CSV",
+    "auditoria",
+    "cadastro, edição, exclusão de filme e consulta de usuários",
+    "planta com corredor e acessibilidade",
+    "acesso negado por perfil",
+    "layout móvel sem transbordamento"
+  ],
+  "erros": []
+}

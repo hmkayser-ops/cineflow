@@ -1,50 +1,50 @@
-@startuml seq_programar_sessao
+@startuml 03_seq_programar_sessao
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
 skinparam shadowing false
-skinparam defaultFontName Helvetica
-skinparam defaultFontSize 13
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
 skinparam sequence {
-  ParticipantBackgroundColor #FFFFFF
-  ParticipantBorderColor #333333
-  ActorBackgroundColor #FFFFFF
-  ActorBorderColor #333333
-  LifeLineBorderColor #999999
-  GroupBorderColor #888888
-  GroupBackgroundColor #F5F4F1
-  ArrowColor #333333
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
 }
-autonumber "<b>0."
-title Diagrama de sequência – Programar sessão (RF04)
-
-actor "Gerente" as G
-participant "App" as A
-participant "ServicoSessao" as S
-participant "Repositorio" as R
-participant "Filme" as F
-participant "Sessao" as SE
-
-G -> A : POST /sessoes/nova
-A -> R : buscar_filme(id) e buscar_sala(id)
-R --> A : Filme e Sala
-A -> S : programar(filme, sala, inicio, formato, preco)
-
-S -> F : licenca_cobre(data da sessão)
-F --> S : verdadeiro
-S -> S : calcular_fim(filme, inicio)\ninício + 15 trailers + duração + 20 limpeza
-S -> R : sessoes_da_sala(sala.id)
-R -> R : SELECT das sessões programadas
-R --> S : períodos já ocupados
-S -> S : ha_conflito(sala, inicio, fim)
-
-alt sala livre no período
-  S -> SE : cria a Sessao
-  S -> R : salvar_sessao(sessao)
-  R -> R : INSERT em sessoes
-  R -> R : INSERT em sessao_assentos\n(um por assento da planta da sala)
-  R --> S : id da sessão
-  S --> A : Sessao
-  A --> G : "Sessão programada: 19:30 às 21:50."
-else já existe sessão no horário
-  S --> A : ErroDeRegra
-  A --> G : "A sala já tem sessão nesse horário."
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+hide footbox
+actor Gerente as G
+participant "app.py" as Web
+participant ServicoSessao as S
+participant Repositorio as R
+G -> Web : POST /sessoes/nova
+Web -> Web : conferir perfil e CSRF
+Web -> S : programar(filme, sala, início, preço, promoção)
+group transacao() / BEGIN IMMEDIATE
+S -> R : buscar_filme() / buscar_sala()
+S -> S : validar licença, situação, formato e início
+S -> S : calcular_fim(filme, início)
+S -> R : sessoes_da_sala(sala_id)
+alt conflito ou dados inválidos
+ S -> R : rollback
+ S --> Web : ErroDeRegra
+else disponível
+ S -> R : buscar_promocao(id), se selecionada
+ S -> S : validar vigência e calcular preço final
+ S -> R : salvar_sessao(sessao)
+ note right of R : Insere a sessão e copia\na planta para seu mapa.
+ S -> R : auditar(programar)
+ S -> R : commit
+ S --> Web : Sessao
 end
+end
+Web --> G : confirmação ou motivo da recusa
 @enduml

@@ -1,73 +1,64 @@
-@startuml atividades_comprar_ingresso
+@startuml 05_atividades_comprar_ingresso
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
 skinparam shadowing false
-skinparam defaultFontName Helvetica
-skinparam defaultFontSize 14
-skinparam activity {
-  BackgroundColor #FFFFFF
-  BorderColor #333333
-  ArrowColor #444444
-  DiamondBackgroundColor #F5F4F1
-  DiamondBorderColor #555555
-  FontSize 14
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
 }
-skinparam swimlane {
-  BorderColor #888888
-  TitleFontSize 15
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
 }
-title Diagrama de atividades – Comprar ingresso (RF06, RF07 e RF08)
-
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
 |Cliente|
 start
-:Escolhe a sessão na programação;
-
+:Consultar programação;
+:Escolher sessão e assentos;
+:Informar nome;
 |Sistema|
-:Monta o mapa de assentos da sessão;
-
-|Cliente|
-:Seleciona os assentos e informa o nome;
-
-|Sistema|
-:Abre a transação e trava
-as linhas dos assentos;
-if (todos continuam disponíveis?) then (não)
-  :Desfaz a transação e informa
-  quais assentos foram tomados;
-  detach
-else (sim)
+:Abrir transação de reserva;
+:Reler sessão e disponibilidade;
+if (Sessão futura e assentos livres?) then (sim)
+ :Criar compra e chave privada;
+ :Bloquear assentos por 10 minutos;
+ :Gravar itens e auditoria;
+ :Confirmar transação;
+else (não)
+ :Desfazer transação e informar motivo;
+ stop
 endif
-:Marca os assentos como bloqueados
-por 10 minutos;
-:Abre a Compra e gera um
-Ingresso por assento;
-
 |Cliente|
-:Marca quais ingressos
-são meia-entrada;
-
+:Declarar meia-entrada, se aplicável;
 |Sistema|
-:Recalcula o total
-(meia = metade da inteira);
-
+:Conferir reserva e recalcular total;
 |Cliente|
-:Confirma o pagamento;
-
+:Confirmar pagamento;
 |Sistema|
-:Registra o Pagamento como pendente;
-:Chama o gateway simulado;
-if (pagamento aprovado?) then (não)
-  :Marca o Pagamento como recusado
-  e mantém o bloqueio até expirar;
-  |Cliente|
-  :Vê o motivo e pode tentar de novo;
-  stop
-else (sim)
+:Abrir transação e reler reserva;
+if (Reserva ainda pertence à compra e está vigente?) then (sim)
+ :Autorizar no gateway simulado;
+ if (Aprovado?) then (sim)
+  :Gravar pagamento aprovado;
+  :Ocupar assentos e marcar compra paga;
+  :Gravar auditoria e confirmar transação;
+  :Exibir códigos dos ingressos;
+ else (não)
+  :Gravar recusa e auditoria;
+  :Manter reserva até o prazo original;
+  :Permitir nova tentativa dentro do prazo;
+ endif
+else (não)
+ :Recusar pagamento e informar expiração;
 endif
-|Sistema|
-:Marca o Pagamento como aprovado;
-:Marca os assentos como ocupados;
-:Fecha a Compra como paga;
-
-|Cliente|
-:Recebe os ingressos com os códigos;
 stop
 @enduml

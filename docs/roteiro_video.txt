@@ -1,0 +1,28 @@
+Apêndice A. Roteiro sugerido para o vídeo
+
+
+O enunciado solicita vídeo na Sprint 3 e participação dos integrantes. O roteiro a seguir é uma sugestão de organização, sem duração obrigatória indicada no enunciado. Deve ser gravado pelo grupo com a aplicação em execução e o artigo final disponível. A sugestão distribui falas para que todos apresentem uma parte do trabalho.
+
+Tabela 15 - Sequência sugerida de gravação
+Tempo sugerido | Responsável sugerido | Demonstração e fala
+
+0:00 a 0:45 | Henrique | Apresentar grupo, disciplina, objetivo do CineFlow e as funcionalidades distribuídas nas três sprints.
+
+0:45 a 1:45 | Henrique | Mostrar papéis Scrum, quadro do projeto e repositório. Abrir o diagrama de casos de uso e explicar o que a Sprint 3 acrescentou.
+
+1:45 a 3:15 | Renan | Entrar como gerente, mostrar filme, sala e promoção. Programar uma sessão com desconto e explicar inteira e meia.
+
+3:15 a 4:45 | Renan | Na programação pública, reservar dois assentos, marcar uma meia e pagar. Mostrar códigos e valor total; mencionar a reserva de 10 minutos.
+
+4:45 a 5:45 | Vinicius | Criar outra compra, pagar e cancelar antes da sessão. Mostrar aprovação e estorno separados e o assento liberado.
+
+5:45 a 6:45 | Vinicius | Entrar como portaria e validar um ingresso da primeira compra. Repetir o código e mostrar a recusa de reutilização.
+
+6:45 a 7:45 | Henrique ou Renan | Abrir ocupação e auditoria. Explicar a diferença entre vendidos e entradas, a exclusão da compra cancelada e a exportação CSV.
+
+7:45 a 9:00 | Todos | Apresentar as camadas e os diagramas principais, mostrar o resultado dos testes e mencionar os limites do protótipo. Encerrar identificando a contribuição de cada integrante.
+
+Preparação: fechar o servidor e recriar os dados de demonstração, se desejado, pelo script de reset com confirmação. A primeira sessão começa cerca de 15 minutos após a geração, permitindo comprar e validar dentro da janela de entrada. Se a gravação demorar, usar uma sessão futura próxima, sem alterar artificialmente o relógio. Guardar os endereços privados das compras para retornar a elas durante a demonstração.
+
+Conferência antes do envio: confirmar que o áudio e a tela estão legíveis; que cada integrante participou; que as telas demonstradas correspondem ao código entregue; que o PDF, o código e o vídeo são as versões finais; e que a postagem no LEX atende ao prazo informado pelo professor.
+

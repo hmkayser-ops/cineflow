@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block titulo %}Buscar compra · CineFlow{% endblock %}{% block conteudo %}
+<h1>Buscar compra</h1><p class="ajuda">Informe o número da compra ou o código de um dos ingressos para consultar e cancelar pela bilheteria.</p>
+<form class="caixa" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label>Número da compra<input name="compra_id" type="number" min="1"></label><label>Ou código do ingresso<input name="codigo" maxlength="32"></label><button>Buscar compra</button></form>{% endblock %}

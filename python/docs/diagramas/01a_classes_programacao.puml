@@ -1,0 +1,88 @@
+@startuml 01a_classes_programacao
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+left to right direction
+hide circle
+class Filme {
+ id: int
+ titulo: str
+ duracao_min: int
+ classificacao: str
+ licenca_inicio: date
+ licenca_fim: date
+ ativo: bool
+ licenca_cobre(dia): bool
+}
+class Sala {
+ id: int
+ nome: str
+ fileiras: int
+ assentos_por_fileira: int
+ situacao: str
+ suporta_3d: bool
+ manutencao_ate: datetime?
+ capacidade(): int
+}
+class Assento {
+ id: int
+ sala_id: int
+ fileira: str
+ numero: int
+ tipo: str
+ codigo(): str
+}
+class Sessao {
+ id: int
+ filme_id: int
+ sala_id: int
+ inicio: datetime
+ fim: datetime
+ formato: str
+ idioma: str
+ status: str
+ preco_base: float
+ preco_inteira: float
+ desconto_percentual: float
+ promocao_nome: str
+ preco_meia(): float
+}
+class SessaoAssento {
+ id: int
+ sessao_id: int
+ assento_id: int
+ tipo: str
+ status: str
+ bloqueado_ate: datetime?
+ reserva_compra_id: int?
+ disponivel(agora): bool
+}
+Filme "1" -- "0..*" Sessao
+Sala "1" -- "0..*" Sessao
+Sala "1" *-- "1..*" Assento : planta
+Sessao "1" *-- "1..*" SessaoAssento : mapa
+Assento "1" -- "0..*" SessaoAssento
+note bottom of SessaoAssento
+ O tipo é copiado ao programar.
+ Corredores não são vendidos.
+ A reserva identifica sua compra.
+end note
+@enduml

@@ -2,26 +2,25 @@
 {% block titulo %}Programação · CineFlow{% endblock %}
 {% block conteudo %}
 <h1>Programação de {{ dia.strftime('%d/%m/%Y') }}</h1>
-<p class="ajuda">
-  <a href="{{ url_for('programacao', dia=ontem) }}">&larr; dia anterior</a> ·
-  <a href="{{ url_for('programacao', dia=amanha) }}">próximo dia &rarr;</a>
-</p>
+<p class="ajuda"><a href="{{ url_for('programacao',dia=ontem,filme_id=filme_id or '',sala_id=sala_id or '') }}">&larr; dia anterior</a> ·
+<a href="{{ url_for('programacao',dia=amanha,filme_id=filme_id or '',sala_id=sala_id or '') }}">próximo dia &rarr;</a></p>
+<form class="caixa" method="get">
+<div class="linha">
+<div><label for="dia">Data</label><input id="dia" name="dia" type="date" value="{{ dia }}" required></div>
+<div><label for="filme">Filme</label><select id="filme" name="filme_id"><option value="">Todos</option>{% for f in filmes %}<option value="{{ f.id }}" {% if filme_id==f.id %}selected{% endif %}>{{ f.titulo }}</option>{% endfor %}</select></div>
+<div><label for="sala">Sala</label><select id="sala" name="sala_id"><option value="">Todas</option>{% for s in salas %}<option value="{{ s.id }}" {% if sala_id==s.id %}selected{% endif %}>{{ s.nome }}</option>{% endfor %}</select></div>
+</div><button>Filtrar</button>
+</form>
 {% if sessoes %}
-<table>
-  <tr><th>Horário</th><th>Filme</th><th>Sala</th><th>Formato</th>
-      <th>Inteira</th><th>Livres</th><th></th></tr>
-  {% for s in sessoes %}
-  <tr>
-    <td>{{ s.inicio.strftime('%H:%M') }} às {{ s.fim.strftime('%H:%M') }}</td>
-    <td>{{ s.filme_titulo }}</td><td>{{ s.sala_nome }}</td><td>{{ s.formato }}</td>
-    <td>R$ {{ '%.2f'|format(s.preco_inteira) }}</td>
-    <td>{{ livres[s.id] }}</td>
-    <td>{% if livres[s.id] %}<a href="{{ url_for('comprar', sessao_id=s.id) }}">Comprar</a>
-        {% else %}esgotada{% endif %}</td>
-  </tr>
-  {% endfor %}
-</table>
-{% else %}
-<p>Nenhuma sessão programada para este dia.</p>
-{% endif %}
+<div class="tabela"><table>
+<tr><th>Horário</th><th>Filme</th><th>Sala / formato</th><th>Inteira / meia</th><th>Livres</th><th>Compra</th></tr>
+{% for s in sessoes %}
+<tr>
+<td>{{ s.inicio.strftime('%H:%M') }} às {{ s.fim.strftime('%H:%M') }}</td><td>{{ s.filme_titulo }}{% if s.promocao_nome %}<br><small>{{ s.promocao_nome }}: {{ '%g'|format(s.desconto_percentual) }}% de desconto</small>{% endif %}</td>
+<td>{{ s.sala_nome }}<br>{{ s.formato }} {{ s.idioma }}</td>
+<td>R$ {{ '%.2f'|format(s.preco_inteira) }}<br>R$ {{ '%.2f'|format(s.preco_meia()) }}</td><td>{{ livres[s.id] }}</td>
+<td>{% if s.inicio<=agora %}venda encerrada{% elif livres[s.id] %}<a href="{{ url_for('comprar',sessao_id=s.id) }}">Comprar</a>{% else %}esgotada{% endif %}</td>
+</tr>{% endfor %}
+</table></div>
+{% else %}<p>Nenhuma sessão programada para os filtros informados.</p>{% endif %}
 {% endblock %}

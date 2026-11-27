@@ -1,0 +1,53 @@
+@startuml 08_seq_cancelar_compra
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+hide footbox
+actor "Cliente / bilheteria" as C
+participant "app.py" as Web
+participant ServicoCompra as S
+participant Repositorio as R
+C -> Web : cancelar compra + motivo + CSRF
+Web -> Web : conferir chave da compra ou perfil
+Web -> S : cancelar(compra_id, motivo)
+group transacao() / BEGIN IMMEDIATE
+S -> R : buscar_compra() / buscar_sessao()
+S -> R : ingressos_da_compra()
+alt já cancelada
+ S --> Web : False (não repete estorno)
+else sessão iniciada ou ingresso utilizado
+ S -> R : rollback
+ S --> Web : ErroDeRegra
+else pode cancelar
+ opt compra paga
+  S -> R : pagamentos_da_compra()
+  S -> R : salvar_pagamento(novo estorno)
+  note right of R : Mantém o aprovado.\nEstorno referencia seu id.
+ end
+ S -> R : encerrar_compra(motivo, data)
+ note right of R : Libera somente os lugares\npertencentes à compra.
+ S -> R : auditar(cancelar)
+ S -> R : commit
+ S --> Web : True
+end
+end
+Web --> C : situação e histórico do pagamento
+@enduml

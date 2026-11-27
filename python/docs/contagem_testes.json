@@ -1,0 +1,12 @@
+{
+  "TestComprarIngresso": 11,
+  "TestGatewaySimulado": 2,
+  "TestModelos": 6,
+  "TestProgramarSessao": 7,
+  "TestAutenticacao": 4,
+  "TestCancelamento": 8,
+  "TestPortaria": 9,
+  "TestPromocoesRelatorio": 8,
+  "TestRegressoes": 13,
+  "TestWeb": 9
+}

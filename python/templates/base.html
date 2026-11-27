@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>{% block titulo %}CineFlow{% endblock %}</title>
 <style>
   :root { --borda:#d8d4ce; --texto:#222; --fundo:#faf9f7; --destaque:#8c2b22; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--texto);
          background:var(--fundo); line-height:1.5; }
-  header { background:#1b1b1b; color:#fff; padding:12px 20px;
-           display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+  header { background:#1b1b1b; color:#fff; padding:12px 20px; font-size:14px;
+           display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
   header a { color:#fff; text-decoration:none; }
   header .marca { font-weight:bold; font-size:18px; margin-right:auto; }
   main { max-width:900px; margin:0 auto; padding:20px; }
@@ -22,21 +23,33 @@
   th { background:#e8e5e0; }
   form.caixa { background:#fff; border:1px solid var(--borda); padding:14px; margin-bottom:20px; }
   label { display:block; font-size:13px; margin:8px 0 2px; }
-  input, select { padding:6px; border:1px solid var(--borda); width:100%; font-size:14px; }
+  input, select, textarea { padding:6px; border:1px solid var(--borda); width:100%; font-size:14px; }
+  input[type=checkbox] { width:auto; }
+  .tabela { overflow-x:auto; }
+  .acoes { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .acoes form { margin:0; }
+  .corredor { display:inline-block; width:38px; min-width:38px; color:#777; text-align:center; }
+  .acessivel { border:2px solid #32629a; }
+  .sucesso { border:1px solid #54835c; background:#edf7ee; padding:12px; }
+  .sair { background:none; margin:0; padding:0; color:white; font-size:14px; }
+  details { margin:10px 0; }
+  summary { cursor:pointer; }
+  a { color:#7c241c; }
+  @media(max-width:640px) { main { padding:12px; } header { gap:12px; } th,td { padding:6px; } }
   .linha { display:flex; gap:12px; flex-wrap:wrap; }
   .linha > div { flex:1; min-width:140px; }
   button { background:var(--destaque); color:#fff; border:0; padding:9px 16px;
            font-size:14px; cursor:pointer; margin-top:12px; }
   button.secundario { background:#555; }
   .aviso { background:#fff6d8; border:1px solid #e0c86a; padding:10px; margin-bottom:16px; }
-  .mapa { background:#fff; border:1px solid var(--borda); padding:14px; }
-  .fileira { display:flex; gap:6px; align-items:center; margin-bottom:6px; flex-wrap:wrap; }
+  .mapa { background:#fff; border:1px solid var(--borda); padding:14px; overflow-x:auto; }
+  .fileira { display:flex; gap:6px; align-items:center; margin-bottom:6px; flex-wrap:nowrap; min-width:max-content; }
   .fileira b { width:18px; }
   .lugar { border:1px solid #bbb; padding:5px 7px; font-size:12px; min-width:38px;
            text-align:center; cursor:pointer; background:#eef6ee; }
   .lugar.ocupado { background:#e8e8e8; color:#999; cursor:not-allowed; }
-  .lugar input { display:none; }
-  .lugar.escolhido { background:var(--destaque); color:#fff; border-color:var(--destaque); }
+  .lugar input { width:auto; }
+  .lugar:has(input:checked) { background:var(--destaque); color:#fff; border-color:var(--destaque); }
   .tela { background:#333; color:#fff; text-align:center; padding:4px; margin-bottom:12px;
           font-size:12px; letter-spacing:3px; }
   .legenda { font-size:12px; color:#666; margin-top:10px; }
@@ -51,9 +64,16 @@
     <a href="{{ url_for('filmes') }}">Filmes</a>
     <a href="{{ url_for('salas') }}">Salas</a>
     <a href="{{ url_for('sessoes') }}">Sessões</a>
+    <a href="{{ url_for('promocoes') }}">Promoções</a>
+    <a href="{{ url_for('relatorios') }}">Ocupação</a>
+    <a href="{{ url_for('usuarios') }}">Usuários</a>
+    <a href="{{ url_for('auditoria') }}">Auditoria</a>
   {% endif %}
+  {% if perfil in ['gerente','atendente'] %}<a href="{{ url_for('compras') }}">Buscar compra</a>{% endif %}
+  {% if perfil in ['gerente','portaria'] %}<a href="{{ url_for('portaria') }}">Portaria</a>{% endif %}
   {% if usuario_nome %}
-    <span>{{ usuario_nome }}</span><a href="{{ url_for('sair') }}">Sair</a>
+    <span>{{ usuario_nome }} ({{ perfil }})</span>
+    <form method="post" action="{{ url_for('sair') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="sair">Sair</button></form>
   {% else %}
     <a href="{{ url_for('login') }}">Entrar</a>
   {% endif %}

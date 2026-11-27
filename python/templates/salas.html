@@ -1,34 +1,16 @@
 {% extends 'base.html' %}
 {% block titulo %}Salas · CineFlow{% endblock %}
 {% block conteudo %}
-<h1>Salas</h1>
-<p class="ajuda">A planta de assentos é gerada na hora do cadastro: as fileiras recebem letras e os assentos, números.</p>
-<table>
-  <tr><th>Sala</th><th>Grade</th><th>Capacidade</th><th>Situação</th></tr>
-  {% for s in salas %}
-  <tr><td>{{ s.nome }}</td><td>{{ s.fileiras }} × {{ s.assentos_por_fileira }}</td>
-      <td>{{ s.capacidade() }} lugares</td><td>{{ 'ativa' if s.ativa else 'inativa' }}</td></tr>
-  {% endfor %}
-</table>
-{% for s in salas %}
-<h2>Planta da {{ s.nome }}</h2>
-<div class="mapa">
-  <div class="tela">TELA</div>
-  {% set planta = plantas[s.id] %}
-  {% for letra in planta|map(attribute='fileira')|unique %}
-  <div class="fileira"><b>{{ letra }}</b>
-    {% for a in planta if a.fileira == letra %}<span class="lugar">{{ a.codigo() }}</span>{% endfor %}
-  </div>
-  {% endfor %}
-</div>
-{% endfor %}
-<h2>Cadastrar sala</h2>
-<form class="caixa" method="post" action="{{ url_for('sala_nova') }}">
-  <div class="linha">
-    <div><label>Nome</label><input name="nome" required></div>
-    <div><label>Fileiras (1 a 26)</label><input name="fileiras" type="number" value="5" required></div>
-    <div><label>Assentos por fileira</label><input name="assentos_por_fileira" type="number" value="8" required></div>
-  </div>
-  <button type="submit">Cadastrar</button>
-</form>
+<h1>Salas</h1><p class="ajuda">A capacidade desconsidera corredores. As plantas das sessões existentes são preservadas.</p>
+<div class="tabela"><table><tr><th>Sala</th><th>Grade / capacidade</th><th>Situação / 3D</th><th>Configuração</th></tr>
+{% for s in salas %}<tr><td>{{ s.nome }}</td><td>{{ s.fileiras }} × {{ s.assentos_por_fileira }}<br>{{ s.capacidade() }} assentos</td><td>{{ s.situacao }}<br>3D: {{ 'sim' if s.suporta_3d else 'não' }}{% if s.manutencao_ate %}<br>Liberação: {{ s.manutencao_ate.strftime('%d/%m %H:%M') }}{% endif %}</td><td><a href="{{ url_for('planta',sala_id=s.id) }}">Editar planta</a>
+<details><summary>Alterar situação / 3D</summary><form method="post" action="{{ url_for('sala_situacao',sala_id=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Situação<select name="situacao">{% for t in ['ativa','manutencao','inativa'] %}<option {% if s.situacao==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label>Previsão de liberação<input type="datetime-local" name="manutencao_ate" value="{{ s.manutencao_ate.strftime('%Y-%m-%dT%H:%M') if s.manutencao_ate else '' }}"></label>
+<label><input type="checkbox" name="suporta_3d" value="1" {% if s.suporta_3d %}checked{% endif %}> Sala equipada para 3D</label><button class="secundario">Salvar configuração</button></form></details></td></tr>{% endfor %}</table></div>
+{% for s in salas %}<details><summary>Ver planta da {{ s.nome }}</summary><div class="mapa"><div class="tela">TELA</div>{% set planta=plantas[s.id] %}{% for letra in planta|map(attribute='fileira')|unique %}<div class="fileira"><b>{{ letra }}</b>{% for a in planta if a.fileira==letra %}{% if a.tipo=='corredor' %}<span class="corredor">·</span>{% else %}<span class="lugar {{ 'acessivel' if a.tipo=='acessivel' else '' }}">{{ a.codigo() }}{{ ' A' if a.tipo=='acessivel' else '' }}</span>{% endif %}{% endfor %}</div>{% endfor %}</div></details>{% endfor %}
+<h2>Cadastrar sala</h2><form class="caixa" method="post" action="{{ url_for('sala_nova') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="linha"><div><label>Nome<input name="nome" maxlength="80" required></label></div><div><label>Fileiras (1 a 26)<input name="fileiras" type="number" min="1" max="26" value="5" required></label></div><div><label>Assentos por fileira (1 a 40)<input name="assentos_por_fileira" type="number" min="1" max="40" value="8" required></label></div></div>
+<div class="linha"><div><label>Situação<select name="situacao"><option>ativa</option><option>manutencao</option><option>inativa</option></select></label></div><div><label>Previsão de liberação<input type="datetime-local" name="manutencao_ate"></label></div></div>
+<label><input type="checkbox" name="suporta_3d" value="1"> Sala equipada para 3D</label><button>Cadastrar e definir planta</button></form>
 {% endblock %}

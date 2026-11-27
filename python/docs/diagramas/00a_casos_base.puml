@@ -1,0 +1,58 @@
+@startuml 00a_casos_base
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+left to right direction
+actor Cliente as C
+actor "Atendente" as A
+actor "Gerente" as G
+actor "Portaria" as P
+actor "Gateway\n(simulado)" as W
+rectangle "CineFlow - base das Sprints 1 e 2" {
+ usecase "Autenticar usuário\nRF01" as Login
+ usecase "Cadastrar filme\nRF02" as Filme
+ usecase "Cadastrar sala\nRF03" as Sala
+ usecase "Definir planta" as Planta
+ usecase "Programar sessão\nRF04" as Sessao
+ usecase "Verificar disponibilidade" as Disp
+ usecase "Consultar programação\nRF05" as Grade
+ usecase "Comprar ingresso\nRF06" as Comprar
+ usecase "Selecionar assentos" as Assentos
+ usecase "Aplicar meia-entrada\nRF07" as Meia
+ usecase "Efetuar pagamento\nRF08" as Pagar
+}
+G --> Login
+A --> Login
+P --> Login
+G --> Filme
+G --> Sala
+G --> Sessao
+Sala ..> Planta : <<include>>
+Sessao ..> Disp : <<include>>
+C --> Grade
+A --> Grade
+C --> Comprar
+A --> Comprar
+Comprar ..> Assentos : <<include>>
+Comprar ..> Pagar : <<include>>
+Meia ..> Comprar : <<extend>>\n[benefício declarado]
+W --> Pagar
+@enduml

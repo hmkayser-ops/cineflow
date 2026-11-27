@@ -1,0 +1,50 @@
+@startuml 05b_atividade_pagar
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+|Cliente|
+start
+:Abrir compra reservada;
+:Declarar meia-entrada, se aplicável;
+|Sistema|
+:Conferir reserva e recalcular total;
+|Cliente|
+:Confirmar pagamento;
+|Sistema|
+:Abrir transação e reler reserva;
+if (Reserva vigente e da própria compra?) then (sim)
+ :Autorizar no gateway simulado;
+ if (Pagamento aprovado?) then (sim)
+  :Gravar aprovação;
+  :Ocupar assentos e marcar compra paga;
+  :Gravar auditoria e confirmar transação;
+  :Exibir códigos dos ingressos;
+ else (não)
+  :Gravar recusa e auditoria;
+  :Manter reserva no prazo original;
+  :Permitir nova tentativa antes do prazo;
+ endif
+else (não)
+ :Recusar pagamento;
+ :Informar expiração da reserva;
+endif
+stop
+@enduml
