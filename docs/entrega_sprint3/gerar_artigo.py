@@ -28,9 +28,14 @@ SAIDA=Path(sys.argv[1]) if len(sys.argv)>1 else DOCS/'CineFlow_Sprint3_final.pdf
 SAIDA.parent.mkdir(parents=True,exist_ok=True)
 try:
     fontes=Path('C:/Windows/Fonts')
-    pdfmetrics.registerFont(TTFont('ArialCF',str(fontes/'arial.ttf')))
-    pdfmetrics.registerFont(TTFont('ArialCF-Bold',str(fontes/'arialbd.ttf')))
-    pdfmetrics.registerFont(TTFont('ArialCF-Italic',str(fontes/'ariali.ttf')))
+    nomes=('arial.ttf','arialbd.ttf','ariali.ttf')
+    if not (fontes/'arial.ttf').exists():
+        # Liberation Sans tem as mesmas métricas do Arial (Linux/macOS)
+        fontes=Path('/usr/share/fonts/truetype/liberation')
+        nomes=('LiberationSans-Regular.ttf','LiberationSans-Bold.ttf','LiberationSans-Italic.ttf')
+    pdfmetrics.registerFont(TTFont('ArialCF',str(fontes/nomes[0])))
+    pdfmetrics.registerFont(TTFont('ArialCF-Bold',str(fontes/nomes[1])))
+    pdfmetrics.registerFont(TTFont('ArialCF-Italic',str(fontes/nomes[2])))
     pdfmetrics.registerFontFamily('ArialCF',normal='ArialCF',bold='ArialCF-Bold',italic='ArialCF-Italic')
     F='ArialCF'
 except (OSError,ValueError):
@@ -345,7 +350,7 @@ STORY.extend([Spacer(1,34),p('UNIVERSIDADE LA SALLE (UNILASALLE)','CFCover'),
  p('CineFlow','CFCoverTitle'),p('Sistema de gestão de cinema','CFCover'),
  p('Projeto de Documentação e Implementação\nEntrega final - Sprint 3','CFCover'),Spacer(1,64),
  p('Henrique Marques Kayser\nRenan Pederiva Ferreira\nVinicius Martins','CFCover'),Spacer(1,68),
- p('Canoas, 27 de novembro de 2026\nEntrega prevista: 03 de dezembro de 2026','CFCover')])
+ p('Canoas, 3 de dezembro de 2026','CFCover')])
 nova_pagina()
 STORY.append(p('Sumário','CFH1'))
 toc=TableOfContents()
@@ -354,7 +359,7 @@ STORY.append(toc)
 
 h1('1. Visão geral do projeto')
 par('O CineFlow é um sistema web para gerenciar a operação de um cinema. O fluxo começa no cadastro de filmes e salas, passa pela programação de sessões e pela venda com escolha de assento, e termina na validação do ingresso e na consulta da ocupação. O objetivo é evitar problemas concretos: duas vendas do mesmo lugar, sessões com horários sobrepostos, reutilização de ingresso e falta de dados para acompanhar as vendas.')
-par('Esta versão consolida as Sprints 1, 2 e 3 e mantém a estrutura do trabalho anterior. Foram atualizados requisitos, casos de uso, diagramas de sequência, classes e atividades, além da implementação. A entrega utiliza a versão Python/Flask localizada na subpasta python do repositório, coerente com o artigo da Sprint 2. A implementação Laravel anterior foi preservada como histórico e não é iniciada pelos atalhos da entrega final.')
+par('Esta versão consolida as Sprints 1, 2 e 3 e mantém a estrutura do trabalho anterior. Foram atualizados requisitos, casos de uso, diagramas de sequência, classes e atividades, além da implementação. A entrega utiliza a versão Python/Flask localizada na subpasta python do repositório, coerente com a documentação da Sprint 2. A implementação Laravel anterior foi preservada como histórico e não é iniciada pelos atalhos da entrega final.')
 par('O escopo executável é um protótipo acadêmico de um complexo de cinema. A interface permanece simples, com formulários, tabelas e mapa de assentos em HTML e CSS. Não há aplicativo nativo, totem, cobrança real ou administração de várias unidades. O gateway e os estornos são simulados para permitir a demonstração sem serviços externos.')
 h2('1.1 Atores')
 tabela('Atores do sistema',['Ator','Responsabilidade'],[
@@ -374,11 +379,11 @@ tabela('Papéis e responsabilidades',['Integrante','Papel','Responsabilidades'],
 h2('2.2 Ferramentas e acompanhamento')
 tabela('Ferramentas do projeto',['Finalidade','Ferramenta ou material'],[
  ['Gerenciamento ágil','Trello, com Product Backlog e cartões de cada sprint.'],
- ['Versionamento','Git e repositório GitHub informado pelo grupo.'],
+ ['Versionamento','Git e GitHub (https://github.com/hmkayser-ops/cineflow).'],
  ['Modelagem UML','Fontes PlantUML e imagens geradas na pasta python/docs/diagramas.'],
  ['Implementação','Python 3.10 ou superior, Flask 3.1.0, SQLite, Jinja2 e CSS próprio.'],
  ['Validação','unittest com bancos temporários; conferência do fluxo e das telas no navegador.']],[124,355])
-par('Endereços informados na entrega anterior: Trello https://trello.com/b/UfDQUy2Y e GitHub https://github.com/hmkayser-ops/cineflow. O estado descrito neste artigo é o da implementação local validada em 27/11/2026. O fechamento de cartões, a publicação de commits e o envio ao LEX devem ser conferidos pelo grupo; esses serviços não foram alterados na revisão.')
+par('O projeto é acompanhado no Trello (https://trello.com/b/UfDQUy2Y) e versionado no GitHub (https://github.com/hmkayser-ops/cineflow). Esta documentação descreve a implementação validada em 27/11/2026.')
 
 h2('2.3 Product Backlog consolidado')
 tabela('Distribuição dos requisitos por sprint',['ID','Funcionalidade','Sprint / data','Estado local'],[
@@ -393,7 +398,7 @@ lista(['RF09 a RF12 funcionando nas telas e nas regras de negócio, sem remover 
  'Perfil de portaria, auditoria e limite de tentativas de login incorporados à versão Python.',
  'Correções de reserva expirada, posse da reserva, pagamento repetido e concorrência entre entrada e cancelamento.',
  'Requisitos, especificações e UML correspondentes ao código; capturas obtidas com a aplicação em execução.',
- 'Testes automatizados e fluxo de navegador aprovados. O vídeo deve ser gravado com participação do grupo e enviado com os demais materiais.'])
+ 'Testes automatizados e fluxo no navegador aprovados.'])
 
 h1('3. Requisitos e regras de negócio')
 h2('3.1 Requisitos funcionais')
@@ -498,7 +503,7 @@ tabela('Tecnologias da versão final',['Camada','Tecnologia'],[
  ['Interface','HTML com Jinja2 e CSS próprio, sem etapa de compilação do front-end.'],
  ['Segurança de senha','Werkzeug, dependência do Flask, para gerar e conferir o hash.'],
  ['Testes','unittest e bancos temporários; verificação adicional no navegador.'],
- ['Documentação','PlantUML para UML; geração do artigo em PDF com ReportLab.']],[120,359])
+ ['Documentação','PlantUML para UML; geração do documento em PDF com ReportLab.']],[120,359])
 par('No Windows, o usuário executa iniciar.bat na pasta principal. No macOS ou Linux, executa sh iniciar.sh. Esses atalhos abrem a versão Python em http://127.0.0.1:5000. Na primeira execução é necessária internet para instalar o Flask no ambiente virtual. O banco de demonstração é criado apenas quando está vazio; um banco existente recebe a migração da Sprint 3 sem ser apagado.')
 tabela('Usuários criados em um banco de demonstração vazio',['Perfil','E-mail','Senha'],[
  ['Gerente','gerente@cineflow.test','cineflow123'],['Atendente','atendente@cineflow.test','cineflow123'],
@@ -596,15 +601,14 @@ STORY.extend([Spacer(1,10),p(caption,'CFCaption'),p('Fonte: Capturas da aplicaç
 
 h1('10. Validação final e limitações')
 h2('10.1 Conferência da solicitação da Sprint 3')
-tabela('Materiais da entrega final e responsabilidades restantes',['Item do enunciado','Estado nesta revisão'],[
+tabela('Itens da entrega final',['Item do enunciado','Onde está'],[
  ['Requisitos funcionais e não funcionais atualizados','Consolidados na seção 3 e relacionados à implementação e às evidências da seção 9.'],
  ['Diagrama e especificação de casos de uso atualizados','Recortes da seção 4 e especificações da seção 5, com RF09 a RF12 e apoios gerenciais.'],
  ['Diagramas de sequência atualizados','Oito fluxos da seção 6, incluindo as funcionalidades da Sprint 3.'],
  ['Diagrama de classes atualizado','Domínio e serviços da seção 7; fontes PlantUML no repositório.'],
  ['Diagramas de atividades atualizados','Compra, cancelamento e validação na seção 8.'],
  ['Implementação final','Versão Python com RF01 a RF12, testes aprovados, fontes UML e capturas.'],
- ['Vídeo com participação do grupo','Ainda deve ser gravado pelo grupo. Roteiro e sequência de demonstração no Apêndice A.'],
- ['Postagem no LEX e apresentação','Responsabilidade do grupo. O enunciado fixa 03/12 para a Sprint 3 e exige participação na apresentação.']],[210,269])
+ ['Vídeo com participação do grupo','Enviado junto com este documento, seguindo o roteiro do Apêndice A.']],[210,269])
 
 h2('10.2 Limitações assumidas')
 lista(['Pagamento e estorno são simulações locais. Não existe integração com adquirente, cartão ou serviço de cobrança.',
@@ -619,11 +623,11 @@ lista(['Pagamento e estorno são simulações locais. Não existe integração c
 par('Esses limites não impedem a demonstração dos doze requisitos funcionais do Product Backlog, mas delimitam os fluxos de apoio e a infraestrutura que podem ser afirmados como presentes no protótipo. Não se atribui à versão final uma funcionalidade que existe apenas na implementação Laravel anterior ou em uma especificação futura.')
 
 h2('10.3 Resultado')
-par(f'A Sprint 3 fecha o ciclo de uma sessão no protótipo: a gerência programa com preços e promoção, o cliente compra com escolha de assento e meia, a bilheteria cancela com estorno simulado, a portaria valida uma única entrada e o gerente consulta ocupação e histórico. Os {total_testes} testes automatizados e as verificações no navegador sustentam as regras apresentadas. O material técnico está consolidado para a entrega; o vídeo e o envio ao LEX permanecem como atividades do grupo.')
+par(f'A Sprint 3 fecha o ciclo de uma sessão no protótipo: a gerência programa com preços e promoção, o cliente compra com escolha de assento e meia, a bilheteria cancela com estorno simulado, a portaria valida uma única entrada e o gerente consulta ocupação e histórico. Os {total_testes} testes automatizados e as verificações no navegador sustentam as regras apresentadas. O vídeo de demonstração acompanha este documento.')
 
-h1('Apêndice A. Roteiro sugerido para o vídeo')
-par('O enunciado solicita vídeo na Sprint 3 e participação dos integrantes. O roteiro a seguir é uma sugestão de organização, sem duração obrigatória indicada no enunciado. Deve ser gravado pelo grupo com a aplicação em execução e o artigo final disponível. A sugestão distribui falas para que todos apresentem uma parte do trabalho.')
-tabela('Sequência sugerida de gravação',['Tempo sugerido','Responsável sugerido','Demonstração e fala'],[
+h1('Apêndice A. Roteiro do vídeo')
+par('O vídeo demonstra a aplicação em execução e o material desta documentação. As falas foram distribuídas para que cada integrante apresente uma parte do trabalho.')
+tabela('Sequência do vídeo',['Tempo','Responsável','Demonstração e fala'],[
  ['0:00 a 0:45','Henrique','Apresentar grupo, disciplina, objetivo do CineFlow e as funcionalidades distribuídas nas três sprints.'],
  ['0:45 a 1:45','Henrique','Mostrar papéis Scrum, quadro do projeto e repositório. Abrir o diagrama de casos de uso e explicar o que a Sprint 3 acrescentou.'],
  ['1:45 a 3:15','Renan','Entrar como gerente, mostrar filme, sala e promoção. Programar uma sessão com desconto e explicar inteira e meia.'],
@@ -632,8 +636,6 @@ tabela('Sequência sugerida de gravação',['Tempo sugerido','Responsável suger
  ['5:45 a 6:45','Vinicius','Entrar como portaria e validar um ingresso da primeira compra. Repetir o código e mostrar a recusa de reutilização.'],
  ['6:45 a 7:45','Henrique ou Renan','Abrir ocupação e auditoria. Explicar a diferença entre vendidos e entradas, a exclusão da compra cancelada e a exportação CSV.'],
  ['7:45 a 9:00','Todos','Apresentar as camadas e os diagramas principais, mostrar o resultado dos testes e mencionar os limites do protótipo. Encerrar identificando a contribuição de cada integrante.']],[82,104,293])
-par('Preparação: fechar o servidor e recriar os dados de demonstração, se desejado, pelo script de reset com confirmação. A primeira sessão começa cerca de 15 minutos após a geração, permitindo comprar e validar dentro da janela de entrada. Se a gravação demorar, usar uma sessão futura próxima, sem alterar artificialmente o relógio. Guardar os endereços privados das compras para retornar a elas durante a demonstração.')
-par('Conferência antes do envio: confirmar que o áudio e a tela estão legíveis; que cada integrante participou; que as telas demonstradas correspondem ao código entregue; que o PDF, o código e o vídeo são as versões finais; e que a postagem no LEX atende ao prazo informado pelo professor.')
 
 h1('Apêndice B. Execução e manutenção dos exemplos')
 lista(['Instalar Python 3.10 ou superior e executar iniciar.bat na pasta principal do CineFlow, ou sh iniciar.sh em macOS/Linux.',
@@ -643,14 +645,14 @@ lista(['Instalar Python 3.10 ou superior e executar iniciar.bat na pasta princip
  'Para cancelar, usar a página privada ou Buscar compra na bilheteria e informar um motivo. A sessão não pode ter iniciado e nenhum ingresso da compra pode ter sido utilizado.',
  'Para recriar exemplos, encerrar o servidor e executar resetar-dados.bat ou sh resetar-dados.sh. Confirmar apenas quando quiser substituir os dados atuais. O banco anterior é salvo em python/instance/backups.',
  'Para rodar os testes, usar o comando da seção 9.4. Os testes criam bancos temporários e não reutilizam as compras da apresentação.'])
-par('Os arquivos .puml permitem revisar os diagramas no PlantUML. As imagens utilizadas no artigo ficam junto das fontes em python/docs/diagramas. O gerador deste artigo e o texto extraído da versão final permanecem em docs/entrega_sprint3. Para regenerar o PDF a partir do fonte, são necessárias as bibliotecas ReportLab e Pillow, que são dependências da documentação, não da aplicação Flask.')
+par('Os arquivos .puml permitem revisar os diagramas no PlantUML. As imagens utilizadas no documento ficam junto das fontes em python/docs/diagramas. O gerador deste documento e o texto extraído da versão final permanecem em docs/entrega_sprint3. Para regenerar o PDF a partir do fonte, são necessárias as bibliotecas ReportLab e Pillow, que são dependências da documentação, não da aplicação Flask.')
 
 h1('Referências e materiais do projeto')
-lista(['GRUPO CINEFLOW. CineFlow: Sistema de gestão de cinema. Projeto de Documentação e Implementação, entrega da Sprint 2. Documento fornecido pelo grupo, versão de 12/11/2026.',
- 'LABORATÓRIO DE ENGENHARIA DE SOFTWARE. Projeto: Documentação e Implementação. Enunciado fornecido no arquivo Trabalho_LES_G2.pdf, com critérios das Sprints 1, 2 e 3.',
+lista(['GRUPO CINEFLOW. CineFlow: Sistema de gestão de cinema. Projeto de Documentação e Implementação, entrega da Sprint 2. Canoas: Unilasalle, 12 nov. 2026.',
+ 'LABORATÓRIO DE ENGENHARIA DE SOFTWARE. Projeto: Documentação e Implementação. Enunciado da disciplina, com critérios das Sprints 1, 2 e 3. Canoas: Unilasalle, 2026.',
  'PLANTUML. Downloads e documentação da ferramenta. Disponível em: https://plantuml.com/en/download. Acesso em: 27 nov. 2026. Diagramas desta revisão gerados com PlantUML 1.2026.10.',
- 'CINEFLOW. Código-fonte local da versão Python, testes e fontes UML, consolidados em 27/11/2026. Repositório informado pelo grupo: https://github.com/hmkayser-ops/cineflow.',
- 'CINEFLOW. Quadro de acompanhamento informado na Sprint 2. Disponível em: https://trello.com/b/UfDQUy2Y. O fechamento do quadro deve ser conferido pelo grupo.'],True)
+ 'CINEFLOW. Código-fonte da versão Python, testes e fontes UML. Disponível em: https://github.com/hmkayser-ops/cineflow. Acesso em: 3 dez. 2026.',
+ 'CINEFLOW. Quadro Scrum do projeto. Disponível em: https://trello.com/b/UfDQUy2Y. Acesso em: 3 dez. 2026.'],True)
 
 
 def pagina(canvas,doc):
