@@ -28,8 +28,6 @@ Em banco antigo, o gerente cadastra o usuário de portaria na tela Usuários. A 
 
 A entrega também inclui auditoria, três perfis, limite de cinco falhas de login por e-mail e origem em um minuto, formulários com CSRF, chave privada da compra, edição de filmes, tipos de assento, sala em manutenção e suporte a 3D.
 
-O vídeo de demonstração segue o roteiro em `docs/roteiro_video.txt`.
-
 ## Regras da Sprint 3
 
 - Cancelamento integral antes do início da sessão e sem ingresso já utilizado. O estorno é simulado e gera um novo registro ligado ao pagamento aprovado. Repetir o cancelamento não duplica o estorno.

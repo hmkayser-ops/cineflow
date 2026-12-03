@@ -608,7 +608,7 @@ tabela('Itens da entrega final',['Item do enunciado','Onde está'],[
  ['Diagrama de classes atualizado','Domínio e serviços da seção 7; fontes PlantUML no repositório.'],
  ['Diagramas de atividades atualizados','Compra, cancelamento e validação na seção 8.'],
  ['Implementação final','Versão Python com RF01 a RF12, testes aprovados, fontes UML e capturas.'],
- ['Vídeo com participação do grupo','Enviado junto com este documento, seguindo o roteiro do Apêndice A.']],[210,269])
+ ['Vídeo com participação do grupo','Enviado junto com este documento.']],[210,269])
 
 h2('10.2 Limitações assumidas')
 lista(['Pagamento e estorno são simulações locais. Não existe integração com adquirente, cartão ou serviço de cobrança.',
@@ -625,19 +625,7 @@ par('Esses limites não impedem a demonstração dos doze requisitos funcionais 
 h2('10.3 Resultado')
 par(f'A Sprint 3 fecha o ciclo de uma sessão no protótipo: a gerência programa com preços e promoção, o cliente compra com escolha de assento e meia, a bilheteria cancela com estorno simulado, a portaria valida uma única entrada e o gerente consulta ocupação e histórico. Os {total_testes} testes automatizados e as verificações no navegador sustentam as regras apresentadas. O vídeo de demonstração acompanha este documento.')
 
-h1('Apêndice A. Roteiro do vídeo')
-par('O vídeo demonstra a aplicação em execução e o material desta documentação. As falas foram distribuídas para que cada integrante apresente uma parte do trabalho.')
-tabela('Sequência do vídeo',['Tempo','Responsável','Demonstração e fala'],[
- ['0:00 a 0:45','Henrique','Apresentar grupo, disciplina, objetivo do CineFlow e as funcionalidades distribuídas nas três sprints.'],
- ['0:45 a 1:45','Henrique','Mostrar papéis Scrum, quadro do projeto e repositório. Abrir o diagrama de casos de uso e explicar o que a Sprint 3 acrescentou.'],
- ['1:45 a 3:15','Renan','Entrar como gerente, mostrar filme, sala e promoção. Programar uma sessão com desconto e explicar inteira e meia.'],
- ['3:15 a 4:45','Renan','Na programação pública, reservar dois assentos, marcar uma meia e pagar. Mostrar códigos e valor total; mencionar a reserva de 10 minutos.'],
- ['4:45 a 5:45','Vinicius','Criar outra compra, pagar e cancelar antes da sessão. Mostrar aprovação e estorno separados e o assento liberado.'],
- ['5:45 a 6:45','Vinicius','Entrar como portaria e validar um ingresso da primeira compra. Repetir o código e mostrar a recusa de reutilização.'],
- ['6:45 a 7:45','Henrique ou Renan','Abrir ocupação e auditoria. Explicar a diferença entre vendidos e entradas, a exclusão da compra cancelada e a exportação CSV.'],
- ['7:45 a 9:00','Todos','Apresentar as camadas e os diagramas principais, mostrar o resultado dos testes e mencionar os limites do protótipo. Encerrar identificando a contribuição de cada integrante.']],[82,104,293])
-
-h1('Apêndice B. Execução e manutenção dos exemplos')
+h1('Apêndice A. Execução e manutenção dos exemplos')
 lista(['Instalar Python 3.10 ou superior e executar iniciar.bat na pasta principal do CineFlow, ou sh iniciar.sh em macOS/Linux.',
  'Entrar como gerente, atendente ou portaria usando as contas de demonstração da seção 9.1, em banco vazio. Em banco antigo, criar o operador na tela Usuários.',
  'Utilizar os menus correspondentes ao perfil. O cliente usa a programação sem login e precisa guardar a chave do endereço da compra.',
