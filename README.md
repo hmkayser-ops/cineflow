@@ -4,7 +4,7 @@ Sistema web de gestão de cinema da disciplina Laboratório de Engenharia de Sof
 
 Grupo: Henrique Marques Kayser (Product Owner e desenvolvimento), Renan Pederiva Ferreira (Scrum Master e desenvolvimento), Vinicius Martins (desenvolvimento e documentação UML).
 
-## Executar a versão do artigo
+## Como executar
 
 A entrega final utiliza **Python 3.10+, Flask 3.1.0 e SQLite**, na pasta `python/`.
 
@@ -28,7 +28,7 @@ Em banco antigo, o gerente cadastra o usuário de portaria na tela Usuários. A 
 
 A entrega também inclui auditoria, três perfis, limite de cinco falhas de login por e-mail e origem em um minuto, formulários com CSRF, chave privada da compra, edição de filmes, tipos de assento, sala em manutenção e suporte a 3D.
 
-O vídeo da apresentação deve ser gravado pelo grupo e enviado ao LEX com a documentação final. O roteiro está no apêndice do artigo e em `docs/roteiro_video.txt`. Não há envio automático ao LEX, GitHub ou Trello.
+O vídeo de demonstração segue o roteiro em `docs/roteiro_video.txt`.
 
 ## Regras da Sprint 3
 
@@ -66,7 +66,7 @@ Para criar novas datas, feche o servidor e execute `resetar-dados.bat` (ou `sh r
 - `python/templates/`: interface simples em HTML e CSS.
 - `python/docs/diagramas/`: diagramas finais e fontes PlantUML.
 - `python/docs/telas/`: capturas da aplicação.
-- `docs/entrega_sprint3/`: artigo e materiais finais.
+- `docs/entrega_sprint3/`: documentação e materiais finais.
 
 A implementação Laravel anterior em `app/`, `resources/` e demais pastas foi preservada como histórico. Ela não é a versão executada pelos atalhos desta entrega; suas instruções originais estão em `README_LARAVEL.md`.
 

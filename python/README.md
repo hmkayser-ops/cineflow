@@ -1,6 +1,6 @@
 # CineFlow em Python - Sprint 3
 
-Esta é a implementação descrita no artigo final. Use `iniciar.bat` (Windows) ou `sh iniciar.sh` (macOS/Linux). Python 3.10 ou superior é necessário; a primeira instalação do Flask requer internet.
+Esta é a implementação descrita na documentação final. Use `iniciar.bat` (Windows) ou `sh iniciar.sh` (macOS/Linux). Python 3.10 ou superior é necessário; a primeira instalação do Flask requer internet.
 
 Acesse http://127.0.0.1:5000. Contas de demonstração: `gerente@cineflow.test`, `atendente@cineflow.test` e `portaria@cineflow.test`, todas com senha `cineflow123`. Em bancos antigos, cadastre o operador pela tela Usuários.
 
