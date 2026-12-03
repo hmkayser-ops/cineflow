@@ -1,0 +1,52 @@
+@startuml 09_seq_validar_ingresso
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+hide footbox
+actor Portaria as P
+participant "app.py" as Web
+participant ServicoPortaria as S
+participant Repositorio as R
+P -> Web : selecionar sessão e digitar código
+Web -> Web : conferir perfil e CSRF
+Web -> S : validar(codigo, sessao_id, operador_id)
+group transacao() / BEGIN IMMEDIATE
+S -> R : buscar_usuario_id()
+S -> R : buscar_ingresso_codigo()
+S -> R : buscar_compra() / buscar_sessao()
+S -> S : conferir pagamento, sessão, horário e uso
+alt inválido
+ S -> R : auditar(validacao_recusada)
+else válido
+ S -> R : marcar_utilizado(id, operador, agora)
+ note right of R : UPDATE condicionado a\nutilizado_em IS NULL.
+ S -> R : auditar(validar)
+end
+S -> R : commit
+end
+alt válido
+ S --> Web : Ingresso e Sessao
+ Web --> P : entrada autorizada / assento
+else inválido
+ S --> Web : ErroDeRegra (após gravar auditoria)
+ Web --> P : motivo da recusa
+end
+@enduml

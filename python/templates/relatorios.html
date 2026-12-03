@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block titulo %}Ocupação · CineFlow{% endblock %}{% block conteudo %}
+<h1>Relatório de ocupação</h1><p class="ajuda">Ocupação comercial = ingressos de compras pagas ÷ capacidade da sessão × 100. Reservas e compras canceladas não entram nas vendas. Entradas correspondem aos ingressos validados.</p>
+<form class="caixa" method="get"><div class="linha"><div><label>De<input name="inicio" type="date" value="{{ inicio }}" required></label></div><div><label>Até<input name="fim" type="date" value="{{ fim }}" required></label></div>
+<div><label>Sala<select name="sala_id"><option value="">Todas</option>{% for s in salas %}<option value="{{ s.id }}" {% if sala_id==s.id %}selected{% endif %}>{{ s.nome }}</option>{% endfor %}</select></label></div>
+<div><label>Sessão<select name="sessao_id"><option value="">Todas</option>{% for s in sessoes %}<option value="{{ s.id }}" {% if sessao_id==s.id %}selected{% endif %}>{{ s.id }} · {{ s.inicio.strftime('%d/%m %H:%M') }} · {{ s.filme_titulo }}</option>{% endfor %}</select></label></div></div><button>Consultar</button></form>
+<p><b>Total: {{ total.vendidos }} vendidos / {{ total.capacidade }} lugares ofertados · {{ '%.2f'|format(total.ocupacao) }}% de ocupação · {{ total.entradas }} entradas · R$ {{ '%.2f'|format(total.receita) }}</b></p>
+<p><a href="{{ url_for('relatorios',inicio=inicio,fim=fim,sala_id=sala_id or '',sessao_id=sessao_id or '',exportar='csv') }}">Exportar CSV</a></p>
+{% if linhas %}<div class="tabela"><table><tr><th>Sessão / início</th><th>Filme / sala</th><th>Situação</th><th>Capacidade</th><th>Vendidos</th><th>Entradas</th><th>Ocupação</th><th>Receita</th></tr>
+{% for r in linhas %}<tr><td>{{ r.id }}<br>{{ r.inicio.strftime('%d/%m %H:%M') }}</td><td>{{ r.filme }}<br>{{ r.sala }}</td><td>{{ r.status }}</td><td>{{ r.capacidade }}</td><td>{{ r.vendidos }}</td><td>{{ r.entradas }}</td><td>{{ '%.2f'|format(r.ocupacao) }}%</td><td>R$ {{ '%.2f'|format(r.receita) }}</td></tr>{% endfor %}</table></div>
+{% else %}<p>Nenhuma sessão no período e nos filtros informados.</p>{% endif %}
+<p class="ajuda">O total usa capacidade somada, e não a média dos percentuais. Sessões canceladas são exibidas para conferência e excluídas da capacidade ofertada no total. A receita é a soma dos valores dos ingressos de compras ainda pagas.</p>
+{% endblock %}

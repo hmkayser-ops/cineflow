@@ -1,0 +1,58 @@
+@startuml 00b_casos_sprint3
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+left to right direction
+actor Cliente as C
+actor Atendente as A
+actor Gerente as G
+actor Portaria as P
+actor "Gateway\n(simulado)" as W
+rectangle "CineFlow - Sprint 3 e funções de apoio" {
+ usecase "Cancelar compra\nRF09" as Cancelar
+ usecase "Estornar pagamento" as Estornar
+ usecase "Validar ingresso\nRF10" as Validar
+ usecase "Emitir relatório de ocupação\nRF11" as Relatorio
+ usecase "Aplicar política promocional\nRF12" as Promo
+ usecase "Programar sessão\nRF04" as Programar
+ usecase "Cancelar sessão" as CancelarSessao
+ usecase "Gerenciar usuários" as Usuarios
+ usecase "Consultar auditoria" as Auditoria
+}
+C --> Cancelar
+A --> Cancelar
+G --> Cancelar
+Estornar ..> Cancelar : <<extend>>\n[compra paga]
+W --> Estornar
+P --> Validar
+G --> Validar
+G --> Relatorio
+G --> Programar
+G --> Promo
+Promo ..> Programar : <<extend>>\n[promoção selecionada e vigente]
+G --> CancelarSessao
+G --> Usuarios
+G --> Auditoria
+note bottom of Cancelar
+ Cliente: chave privada da compra.
+ Funcionário: login e perfil autorizado.
+end note
+@enduml

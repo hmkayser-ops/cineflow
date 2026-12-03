@@ -1,0 +1,49 @@
+@startuml 12_atividades_cancelar_compra
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+|Cliente ou bilheteria|
+start
+:Abrir a compra e informar motivo;
+|Sistema|
+:Conferir chave privada ou perfil;
+:Abrir transação de cancelamento;
+:Reler compra, sessão e ingressos;
+if (Já cancelada?) then (sim)
+ :Informar situação sem repetir estorno;
+ stop
+endif
+if (Sessão iniciada ou algum ingresso utilizado?) then (sim)
+ :Recusar cancelamento;
+ :Desfazer transação;
+ stop
+endif
+if (Compra paga?) then (sim)
+ :Conferir pagamento aprovado;
+ :Gravar novo estorno simulado;
+ :Preservar aprovação original;
+endif
+:Marcar compra cancelada com motivo e data;
+:Liberar os assentos da compra;
+:Gravar auditoria e confirmar transação;
+:Exibir situação e histórico;
+stop
+@enduml

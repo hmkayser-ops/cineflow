@@ -1,0 +1,45 @@
+@startuml 11_seq_promocao
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+hide footbox
+actor Gerente as G
+participant "app.py" as Web
+participant ServicoPromocao as P
+participant ServicoSessao as S
+participant Repositorio as R
+G -> Web : cadastrar percentual, vigência e dia
+Web -> P : cadastrar(promocao)
+P -> P : validar percentual e período
+P -> R : salvar_promocao() + auditar()\nna mesma transação
+Web --> G : promoção disponível para seleção
+G -> Web : programar sessão com promoção
+Web -> S : programar(..., promocao_id)
+group transação de programação
+S -> R : buscar_promocao(id)
+S -> S : conferir ativa, vigência e dia da semana
+S -> S : inteira = base com desconto\nmeia = 50% da inteira final
+S -> R : salvar_sessao(preço, nome, percentual)
+S -> R : auditar(programar) / commit
+end
+Web --> G : sessão com preços gravados
+note over S,R : Desativar a promoção depois não altera sessões existentes.
+@enduml

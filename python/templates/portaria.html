@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block titulo %}Portaria · CineFlow{% endblock %}{% block conteudo %}
+<h1>Validar ingresso na entrada</h1><p class="ajuda">Selecione a sessão e digite o código. A entrada é permitida a partir de 30 minutos antes do início, até o término. Cada ingresso é aceito uma única vez.</p>
+<form class="caixa" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Sessão<select name="sessao_id" required><option value="">Selecione</option>{% for s in sessoes %}<option value="{{ s.id }}" {% if selecionada==s.id|string %}selected{% endif %}>{{ s.id }} · {{ s.inicio.strftime('%d/%m %H:%M') }} · {{ s.filme_titulo }} · {{ s.sala_nome }}</option>{% endfor %}</select></label>
+<label>Código do ingresso<input name="codigo" class="codigo" required maxlength="32" autocomplete="off" autofocus></label><button>Validar entrada</button></form>
+{% if resultado %}<div class="sucesso"><b>Entrada autorizada · assento {{ resultado.assento }}</b><p>{{ resultado.sessao.filme_titulo }} · {{ resultado.sessao.sala_nome }}<br>Tipo: {{ resultado.ingresso.tipo }} · Código: <span class="codigo">{{ resultado.ingresso.codigo }}</span><br>Validado em {{ resultado.ingresso.utilizado_em.strftime('%d/%m/%Y %H:%M:%S') }}</p></div>{% endif %}
+{% endblock %}

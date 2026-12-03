@@ -1,0 +1,63 @@
+@startuml 01d_classes_apoio
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+allowmixing
+left to right direction
+rectangle "Camada web\napp.py / criar_app()" as Web
+class ServicoAutenticacao {
+ autenticar(email, senha, origem)
+}
+class ServicoPromocao {
+ cadastrar(promocao)
+ desativar(promocao_id)
+}
+class ServicoPortaria {
+ validar(codigo, sessao_id, operador_id)
+}
+class ServicoRelatorio {
+ ocupacao(inicio, fim, sala_id, sessao_id)
+}
+class Repositorio {
+ falhas_login(...)
+ registrar_falha_login(...)
+ buscar_ingresso_codigo(...)
+ marcar_utilizado(...)
+ salvar_promocao(...)
+ relatorio_ocupacao(...)
+ auditar(...)
+}
+database SQLite
+Web --> ServicoAutenticacao
+Web --> ServicoPromocao
+Web --> ServicoPortaria
+Web --> ServicoRelatorio
+ServicoAutenticacao --> Repositorio
+ServicoPromocao --> Repositorio
+ServicoPortaria --> Repositorio
+ServicoRelatorio --> Repositorio
+Repositorio --> SQLite
+note bottom of Repositorio
+ Todas as consultas e alterações
+ passam pelo repositório.
+ Os serviços não contêm SQL.
+end note
+@enduml

@@ -1,52 +1,34 @@
 {% extends 'base.html' %}
 {% block titulo %}Compra {{ compra.id }} · CineFlow{% endblock %}
 {% block conteudo %}
-<h1>Compra nº {{ compra.id }}</h1>
-<p class="ajuda">{{ sessao.filme_titulo }} · {{ sessao.sala_nome }} ·
-  {{ sessao.inicio.strftime('%d/%m às %H:%M') }} · cliente {{ compra.cliente_nome }}</p>
-
-{% if compra.status == 'aberta' %}
-  <div class="aviso">Assentos reservados até {{ expira.strftime('%H:%M:%S') }}.
-    Depois disso eles voltam para o mapa.</div>
-  <h2>Meia-entrada</h2>
-  <p class="ajuda">Marque os ingressos que têm direito ao benefício. A meia vale metade da inteira.</p>
-  <form method="post">
-    <input type="hidden" name="acao" value="meias">
-    <table>
-      <tr><th>Assento</th><th>Tipo</th><th>Valor</th><th>Meia?</th></tr>
-      {% for ing, assento in itens %}
-      <tr><td>{{ assento }}</td><td>{{ ing.tipo }}</td>
-          <td>R$ {{ '%.2f'|format(ing.valor) }}</td>
-          <td><input type="checkbox" name="meia" value="{{ ing.id }}"
-                     {% if ing.tipo == 'meia' %}checked{% endif %} style="width:auto"></td></tr>
-      {% endfor %}
-    </table>
-    <button class="secundario" type="submit">Recalcular total</button>
-  </form>
-
-  <h2>Pagamento</h2>
-  <p class="ajuda">Total a pagar: <b>R$ {{ '%.2f'|format(compra.total) }}</b>.
-     O gateway é simulado: valores terminados em ,99 são recusados de propósito,
-     para demonstrar o fluxo de recusa.</p>
-  <form method="post">
-    <input type="hidden" name="acao" value="pagar">
-    <button type="submit">Pagar R$ {{ '%.2f'|format(compra.total) }}</button>
-  </form>
-
-{% elif compra.status == 'paga' %}
-  <h2>Ingressos emitidos</h2>
-  <table>
-    <tr><th>Assento</th><th>Tipo</th><th>Valor</th><th>Código</th></tr>
-    {% for ing, assento in itens %}
-    <tr><td>{{ assento }}</td><td>{{ ing.tipo }}</td>
-        <td>R$ {{ '%.2f'|format(ing.valor) }}</td>
-        <td class="codigo">{{ ing.codigo }}</td></tr>
-    {% endfor %}
-  </table>
-  <p class="ajuda">Total pago: R$ {{ '%.2f'|format(compra.total) }}.
-     Apresente os códigos na entrada da sala.</p>
+<h1>Compra nº {{ compra.id }} · {{ compra.status }}</h1>
+<p class="ajuda">{{ sessao.filme_titulo }} · {{ sessao.sala_nome }} · {{ sessao.inicio.strftime('%d/%m/%Y às %H:%M') }}<br>Cliente: {{ compra.cliente_nome }}</p>
+{% if sessao.promocao_nome %}<p>Promoção {{ sessao.promocao_nome }}: {{ '%g'|format(sessao.desconto_percentual) }}% sobre a inteira base de R$ {{ '%.2f'|format(sessao.preco_base) }}. A meia é metade da inteira promocional.</p>{% endif %}
+{% if compra.status=='aberta' %}
+<div class="aviso">Assentos reservados até {{ expira.strftime('%H:%M:%S') }}. Guarde o endereço desta página para consultar a compra.</div>
+<h2>Meia-entrada</h2>
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="acao" value="meias">
+<div class="tabela"><table><tr><th>Assento</th><th>Tipo</th><th>Valor</th><th>Meia?</th></tr>
+{% for ing,assento in itens %}<tr><td>{{ assento }}</td><td>{{ ing.tipo }}</td><td>R$ {{ '%.2f'|format(ing.valor) }}</td><td><input aria-label="Meia-entrada para {{ assento }}" type="checkbox" name="meia" value="{{ ing.id }}" {% if ing.tipo=='meia' %}checked{% endif %}></td></tr>{% endfor %}
+</table></div><button class="secundario">Recalcular total</button>
+</form>
+<h2>Pagamento</h2><p>O pagamento é simulado. Valores terminados em ,99 são recusados para demonstrar o fluxo de erro.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="acao" value="pagar"><button>Pagar R$ {{ '%.2f'|format(compra.total) }}</button></form>
+{% elif compra.status=='paga' %}
+<h2>Ingressos emitidos</h2>
+<div class="tabela"><table><tr><th>Assento</th><th>Tipo</th><th>Valor</th><th>Código</th><th>Entrada</th></tr>
+{% for ing,assento in itens %}<tr><td>{{ assento }}</td><td>{{ ing.tipo }}</td><td>R$ {{ '%.2f'|format(ing.valor) }}</td><td class="codigo">{{ ing.codigo }}</td><td>{{ ing.utilizado_em.strftime('%d/%m %H:%M:%S') if ing.utilizado_em else 'não utilizado' }}</td></tr>{% endfor %}
+</table></div><p>Total pago: <b>R$ {{ '%.2f'|format(compra.total) }}</b>. Apresente o código e o comprovante de meia-entrada, quando aplicável, na portaria.</p>
 {% else %}
-  <div class="aviso">Esta compra foi cancelada porque o prazo de reserva venceu.</div>
+<div class="aviso">Compra cancelada em {{ compra.cancelada_em.strftime('%d/%m/%Y %H:%M') if compra.cancelada_em else 'data não registrada' }}.<br>Motivo: {{ compra.motivo_cancelamento or 'Cancelamento registrado na versão anterior.' }} Os códigos desta compra não são válidos para entrada.</div>
 {% endif %}
-<p><a href="{{ url_for('programacao') }}">Voltar para a programação</a></p>
+{% if compra.status in ['aberta','paga'] %}
+<h2>Cancelar compra</h2><p class="ajuda">Permitido antes do início da sessão, se nenhum ingresso da compra tiver sido utilizado. O cancelamento é da compra inteira. Se houver pagamento aprovado, será registrado um estorno simulado.</p>
+<form class="caixa" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="acao" value="cancelar"><label for="motivo">Motivo</label><input id="motivo" name="motivo" maxlength="300" required><button class="secundario">Confirmar cancelamento</button></form>
+{% endif %}
+{% if pagamentos %}
+<h2>Histórico de pagamentos</h2><div class="tabela"><table><tr><th>Registro</th><th>Situação</th><th>Valor</th><th>Transação</th></tr>{% for p in pagamentos %}<tr><td>{{ p.id }}{% if p.estorno_de %} (estorno do registro {{ p.estorno_de }}){% endif %}</td><td>{{ p.status }}</td><td>R$ {{ '%.2f'|format(p.valor) }}</td><td class="codigo">{{ p.transacao_id or 'sem autorização' }}</td></tr>{% endfor %}</table></div>
+{% endif %}
+<p><a href="{{ url_for('programacao') }}">Voltar à programação</a></p>
 {% endblock %}

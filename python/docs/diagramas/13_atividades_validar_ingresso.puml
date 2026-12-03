@@ -1,0 +1,49 @@
+@startuml 13_atividades_validar_ingresso
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+|Portaria|
+start
+:Selecionar sessão e digitar código;
+|Sistema|
+:Conferir perfil\ne abrir transação;
+:Localizar ingresso,\ncompra e sessão;
+:Conferir existência\ne pagamento;
+:Conferir sessão\nselecionada e status;
+:Conferir horário\ne utilização anterior;
+if (Verificações\naprovadas?) then (sim)
+ :Marcar data, hora\ne operador;
+ :Gravar auditoria\n(entrada autorizada);
+ :Confirmar transação;
+ |Portaria|
+ :Liberar entrada para\no assento informado;
+ stop
+else (não)
+ |Sistema|
+ :Preparar motivo da recusa;
+endif
+|Sistema|
+:Gravar auditoria\n(recusa);
+:Confirmar transação;
+|Portaria|
+:Conferir motivo\nsem liberar entrada;
+stop
+@enduml

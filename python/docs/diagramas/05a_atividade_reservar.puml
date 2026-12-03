@@ -1,0 +1,45 @@
+@startuml 05a_atividade_reservar
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam sequence {
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
+}
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+|Cliente|
+start
+:Consultar programação;
+:Escolher sessão e assentos;
+:Informar nome;
+|Sistema|
+:Abrir transação de reserva;
+:Reler sessão e disponibilidade;
+if (Sessão futura e assentos livres?) then (sim)
+ :Criar compra com chave privada;
+ :Bloquear assentos por 10 minutos;
+ :Gravar itens e auditoria;
+ :Confirmar transação;
+ |Cliente|
+ :Acessar página privada da compra;
+ :Seguir para meia-entrada e pagamento;
+else (não)
+ |Sistema|
+ :Desfazer transação;
+ :Informar motivo para nova seleção;
+endif
+stop
+@enduml

@@ -1,0 +1,1158 @@
+1. Visão geral do projeto
+
+O CineFlow é um sistema web para gerenciar a operação de um cinema. O fluxo começa no cadastro de filmes e salas, passa pela programação de sessões e pela venda com escolha de assento, e termina na validação do ingresso e na consulta da ocupação. O objetivo é evitar problemas concretos: duas vendas do mesmo lugar, sessões com horários sobrepostos, reutilização de ingresso e falta de dados para acompanhar as vendas.
+
+Esta versão consolida as Sprints 1, 2 e 3 e mantém a estrutura do trabalho anterior. Foram atualizados requisitos, casos de uso, diagramas de sequência, classes e atividades, além da implementação. A entrega utiliza a versão Python/Flask localizada na subpasta python do repositório, coerente com o artigo da Sprint 2. A implementação Laravel anterior foi preservada como histórico e não é iniciada pelos atalhos da entrega final.
+
+O escopo executável é um protótipo acadêmico de um complexo de cinema. A interface permanece simples, com formulários, tabelas e mapa de assentos em HTML e CSS. Não há aplicativo nativo, totem, cobrança real ou administração de várias unidades. O gateway e os estornos são simulados para permitir a demonstração sem serviços externos.
+
+1.1 Atores
+
+Tabela 1 - Atores do sistema
+Ator | Responsabilidade
+
+Cliente | Consulta a programação pública, reserva, paga e cancela a própria compra pela chave privada do endereço. Apresenta o código do ingresso na entrada.
+
+Atendente de Bilheteria | Utiliza a programação e a venda, localiza compras por número ou código e realiza cancelamentos autorizados.
+
+Operador de Portaria | Valida ingressos para a sessão selecionada. Não acessa os cadastros ou os relatórios gerenciais.
+
+Gerente do Cinema | Mantém filmes, salas, plantas, sessões, promoções e contas; cancela sessões e compras, consulta ocupação e auditoria e pode operar a portaria.
+
+Gateway de Pagamento | Ator de apoio representado por uma simulação local de autorização e estorno. Não há integração financeira real.
+
+2. Gerenciamento do projeto (Scrum)
+
+2.1 Papéis do grupo
+
+A divisão de papéis informada na Sprint 2 é mantida. Os três integrantes participam do desenvolvimento; os papéis organizam a priorização, o acompanhamento e a documentação.
+
+Tabela 2 - Papéis e responsabilidades
+Integrante | Papel | Responsabilidades
+
+Henrique Marques Kayser | Product Owner e desenvolvedor | Priorizar o Product Backlog, conferir os requisitos e validar as entregas.
+
+Renan Pederiva Ferreira | Scrum Master e desenvolvedor | Acompanhar a sprint, organizar o quadro e tratar impedimentos de execução.
+
+Vinicius Martins | Desenvolvedor e documentação UML | Manter especificações e diagramas coerentes com a implementação e participar do desenvolvimento.
+
+2.2 Ferramentas e acompanhamento
+
+Tabela 3 - Ferramentas do projeto
+Finalidade | Ferramenta ou material
+
+Gerenciamento ágil | Trello, com Product Backlog e cartões de cada sprint.
+
+Versionamento | Git e repositório GitHub informado pelo grupo.
+
+Modelagem UML | Fontes PlantUML e imagens geradas na pasta python/docs/diagramas.
+
+Implementação | Python 3.10 ou superior, Flask 3.1.0, SQLite, Jinja2 e CSS próprio.
+
+Validação | unittest com bancos temporários; conferência do fluxo e das telas no navegador.
+
+Endereços informados na entrega anterior: Trello https://trello.com/b/UfDQUy2Y e GitHub https://github.com/hmkayser-ops/cineflow. O estado descrito neste artigo é o da implementação local validada em 27/11/2026. O fechamento de cartões, a publicação de commits e o envio ao LEX devem ser conferidos pelo grupo; esses serviços não foram alterados na revisão.
+
+2.3 Product Backlog consolidado
+
+Tabela 4 - Distribuição dos requisitos por sprint
+ID | Funcionalidade | Sprint / data | Estado local
+
+RF01 | Autenticação com perfis | 1 / 29/10 | Implementado
+
+RF02 | Cadastrar, editar e excluir ou desativar filme | 1 / 29/10 | Implementado
+
+RF03 | Cadastrar sala e definir planta | 1 / 29/10 | Implementado
+
+RF04 | Programar sessão e verificar conflitos | 1 / 29/10 | Implementado
+
+RF05 | Consultar programação | 2 / 12/11 | Implementado
+
+RF06 | Comprar ingresso com reserva temporária | 2 / 12/11 | Implementado
+
+RF07 | Aplicar meia-entrada | 2 / 12/11 | Implementado
+
+RF08 | Efetuar pagamento simulado | 2 / 12/11 | Implementado
+
+RF09 | Cancelar compra com estorno e liberação | 3 / 03/12 | Implementado
+
+RF10 | Validar ingresso na entrada | 3 / 03/12 | Implementado
+
+RF11 | Emitir relatório de ocupação | 3 / 03/12 | Implementado
+
+RF12 | Aplicar política promocional | 3 / 03/12 | Implementado
+
+2.4 Incremento da Sprint 3 e critério de conclusão
+
+- RF09 a RF12 funcionando nas telas e nas regras de negócio, sem remover as vendas e cadastros anteriores.
+
+- Perfil de portaria, auditoria e limite de tentativas de login incorporados à versão Python.
+
+- Correções de reserva expirada, posse da reserva, pagamento repetido e concorrência entre entrada e cancelamento.
+
+- Requisitos, especificações e UML correspondentes ao código; capturas obtidas com a aplicação em execução.
+
+- Testes automatizados e fluxo de navegador aprovados. O vídeo deve ser gravado com participação do grupo e enviado com os demais materiais.
+
+3. Requisitos e regras de negócio
+
+3.1 Requisitos funcionais
+
+Tabela 5 - Requisitos funcionais atualizados
+ID | O sistema deve permitir... | Sprint
+
+RF01 | autenticar funcionários com e-mail e senha e aplicar os perfis gerente, atendente e portaria. | 1 / apoio na 3
+
+RF02 | cadastrar e editar filmes com duração, classificação e licença; excluir sem vínculo ou desativar quando houver sessões. | 1
+
+RF03 | cadastrar salas e definir planta com posições padrão, acessíveis e corredores, calculando a capacidade vendável. | 1 / apoio na 3
+
+RF04 | programar sessões futuras com filme, sala, formato e idioma, calcular término e impedir conflitos na sala. | 1
+
+RF05 | consultar sessões programadas por data, filme e sala, exibindo preços e lugares disponíveis. | 2
+
+RF06 | reservar lugares disponíveis por até 10 minutos e concluir a compra sem dupla venda. | 2
+
+RF07 | declarar meia-entrada por ingresso e recalcular o total antes do pagamento. | 2
+
+RF08 | simular autorização de pagamento e registrar tentativas aprovadas ou recusadas. | 2
+
+RF09 | cancelar compra antes do início e sem ingresso utilizado, liberar os lugares e registrar estorno simulado quando paga. | 3
+
+RF10 | validar ingresso pago para a sessão selecionada, registrar seu uso e impedir nova utilização. | 3
+
+RF11 | consultar ocupação por sessão, sala e período, distinguindo vendas de entradas, com exportação CSV. | 3
+
+RF12 | cadastrar promoção percentual por vigência e dia da semana e aplicá-la aos preços da sessão. | 3
+
+3.2 Requisitos não funcionais
+
+Tabela 6 - Requisitos não funcionais e evidências
+ID | Requisito | Atendimento e verificação
+
+RNF01 | Não vender o mesmo assento duas vezes na mesma sessão. | Transações BEGIN IMMEDIATE, releitura da disponibilidade e identificação da compra proprietária da reserva. Teste com duas reservas simultâneas.
+
+RNF02 | Reserva temporária de no máximo 10 minutos. | Prazo gravado e conferido nas consultas e operações. Pagamento de reserva expirada é recusado, mesmo com um objeto antigo de compra.
+
+RNF03 | Interface web utilizável em telas menores. | Formulários e menus se reorganizam; tabelas e mapas largos permitem rolagem própria. Conferência em 1200 × 900 e 390 × 844, sem transbordamento da página.
+
+RNF04 | Proteger senhas e restringir acesso aos dados. | Hash pelo Werkzeug, três perfis, cinco falhas de login por e-mail e origem em um minuto, CSRF e chave privada da compra. Coleta do cliente limitada ao nome.
+
+RNF05 | Registrar operações de sessão e validações de ingresso em auditoria. | Programação, cancelamento, validação aceita e recusada são auditados. Há também eventos de login, cadastros, compras e exportação.
+
+RNF06 | Código único e ingresso não reutilizável. | Código aleatório de 16 caracteres hexadecimais com UNIQUE no banco. Data, hora e operador são gravados na validação; atualização condicional e transação impedem dupla entrada.
+
+Os controles de RNF04 são verificados no protótipo local. Retenção de dados, política de privacidade, infraestrutura com HTTPS e operação em produção não foram avaliadas nesta entrega. A expressão de atendimento refere-se aos controles implementados, sem declarar uma avaliação completa de conformidade com a LGPD.
+
+3.3 Regras de negócio consolidadas
+
+Tabela 7 - Regras adotadas na implementação final
+Regra | Descrição
+
+Horário da sala | Término = início + 15 min de trailers + duração do filme + 20 min de limpeza. Trailers e limpeza são configuráveis por variáveis de ambiente. Períodos que apenas encostam no término não se sobrepõem.
+
+Venda | Somente antes do início de sessão programada. Corredores não podem ser vendidos. Reserva de 10 minutos, sem renovação por troca de meia ou tentativa de pagamento.
+
+Preços | Uma promoção por sessão. Inteira final = preço base × (1 - percentual / 100). Meia = 50% da inteira final. Arredondamento monetário em centavos.
+
+Cancelamento | Integral, antes do início e sem nenhum ingresso utilizado. Compra paga gera um novo estorno; a aprovação original permanece no histórico.
+
+Entrada | Código deve existir, compra deve estar paga, sessão deve ser a selecionada e estar programada. A janela abre 30 minutos antes do início e termina no horário de término.
+
+Ocupação | Ingressos de compras pagas / capacidade vendável × 100. Reservas e compras canceladas não contam como vendas. Entradas são os ingressos pagos já utilizados.
+
+Histórico | Filmes vinculados são desativados. Mapas e tipos de assento são preservados por sessão; promoções são copiadas para os preços gravados.
+
+Exemplo de preço: uma sessão com inteira base de R$ 30,00 e promoção de 20% terá inteira final de R$ 24,00 e meia de R$ 12,00. Uma compra com uma inteira e uma meia soma R$ 36,00. Essa regra foi usada na demonstração e não pressupõe integração com um serviço externo de benefícios.
+
+4. Diagrama de casos de uso
+
+O sistema é apresentado em dois recortes para manter o desenho legível: a base das Sprints 1 e 2 e as funcionalidades da Sprint 3 com os apoios gerenciais. Os atores e os nomes dos casos correspondem às especificações da seção 5.
+
+Selecionar assentos, Efetuar pagamento, Definir planta e Verificar disponibilidade são inclusões obrigatórias em seus fluxos. Aplicar meia-entrada e Aplicar política promocional são extensões condicionais. O estorno só estende o cancelamento quando a compra foi paga. O login permanece independente: o funcionário se autentica uma vez e executa várias operações na mesma sessão de trabalho.
+
+4.1 Casos de uso das Sprints 1 e 2
+
+Figura 1 - Casos de uso da base do CineFlow.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+4.2 Casos de uso da Sprint 3 e apoios
+
+Figura 2 - Cancelamento, portaria, ocupação, promoções e apoios da gerência.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+5. Especificação dos casos de uso
+
+As especificações abaixo descrevem a implementação final. As regras de cancelamento, janela de entrada e aplicação de promoção foram explicitadas para permitir uma demonstração reproduzível. Funcionalidades de versões anteriores que não fazem parte do protótipo executável, como programação em lote e alteração da dimensão de uma sala existente, são tratadas como limitações na seção 10, sem aparecer como já entregues.
+
+Cada caso de uso apresenta nome, breve descrição, ator principal, fluxo básico, alternativas, requisitos especiais, condições prévias e posteriores e pontos de extensão. As condições de acesso são conferidas no servidor, além da apresentação dos menus conforme o perfil.
+
+5.1 Autenticar usuário (RF01)
+
+Nome: Autenticar usuário
+
+Breve descrição: Permite que um funcionário entre com e-mail e senha e utilize as funções do seu perfil.
+
+Ator principal: Gerente do Cinema, Atendente de Bilheteria ou Operador de Portaria.
+
+1. O funcionário abre a tela Entrar e informa suas credenciais.
+
+2. O sistema normaliza o e-mail e consulta as falhas recentes para o mesmo e-mail e endereço de origem.
+
+3. O sistema confere a senha pelo hash e verifica se a conta está ativa.
+
+4. O sistema limpa as falhas da chave, registra o login e confirma a transação.
+
+5. A camada web limpa a sessão anterior, registra o usuário e gera um novo token de formulário.
+
+6. O gerente e o atendente são enviados à programação; a portaria abre a validação de ingressos.
+
+- FA1 - Credenciais incorretas ou conta inativa: registra a falha e apresenta mensagem genérica, sem confirmar a existência do e-mail.
+
+- FA2 - Cinco falhas em um minuto: novas tentativas são recusadas e a tela informa os segundos restantes. A janela é renovada pela passagem do tempo, sem bloquear outros endereços de origem.
+
+- FA3 - Acesso a outra área: o perfil é conferido no servidor e o acesso é negado com HTTP 403.
+
+- FA4 - Sair: um formulário POST registra o logout e limpa a sessão. Uma conta desativada perde acesso na próxima requisição.
+
+Requisitos especiais: Senhas em hash pelo Werkzeug; formulários com CSRF; cookie HttpOnly e SameSite=Lax; chave da aplicação gerada localmente e preservada entre inicializações.
+
+Condições prévias: Funcionário cadastrado e ativo.
+
+Condições posteriores: Sessão autenticada e registro de auditoria do login. Falhas de credenciais também são auditadas.
+
+Pontos de extensão: Nenhum. A autenticação é uma sessão de trabalho, não uma inclusão repetida a cada operação.
+
+5.2 Cadastrar filme (RF02)
+
+Nome: Cadastrar filme
+
+Breve descrição: Mantém o catálogo necessário à programação: título, gênero, duração, classificação e licença de exibição.
+
+Ator principal: Gerente do Cinema.
+
+1. O gerente abre Filmes e escolhe cadastrar.
+
+2. O gerente informa título, gênero, duração em minutos, classificação e datas de início e fim da licença.
+
+3. O sistema confere título, duração, classificação, período e duplicidade de título.
+
+4. O sistema grava o filme ativo e a auditoria na mesma transação.
+
+5. A lista de filmes é atualizada e o registro pode ser usado na programação.
+
+- FA1 - Dados inválidos ou título duplicado: o cadastro é recusado e a tela mostra o motivo.
+
+- FA2 - Editar: o gerente abre o formulário preenchido, altera os dados e salva com as mesmas validações.
+
+- FA3 - Excluir: se não há sessão vinculada, o registro é removido; caso contrário, o filme é desativado para preservar o histórico.
+
+- FA4 - Buscar: a lista aceita pesquisa por título ou gênero.
+
+Requisitos especiais: Duração de 1 a 600 minutos. Alterar o filme não recalcula os horários já gravados nas sessões existentes.
+
+Condições prévias: Gerente autenticado.
+
+Condições posteriores: Catálogo atualizado e operação auditada.
+
+Pontos de extensão: Nenhum.
+
+5.3 Cadastrar sala e definir planta (RF03)
+
+Nome: Cadastrar sala e definir planta
+
+Breve descrição: Registra a sala e define posições padrão, acessíveis e de corredor.
+
+Ator principal: Gerente do Cinema.
+
+1. O gerente informa nome, quantidade de fileiras e assentos por fileira, situação e suporte a 3D.
+
+2. Se a sala estiver em manutenção, informa a previsão de liberação.
+
+3. O sistema valida os dados e cria sala e posições A1, A2, B1 etc. na mesma transação.
+
+4. O sistema abre o editor da planta, com todas as posições inicialmente padrão.
+
+5. O gerente escolhe o tipo de cada posição e salva. Este passo inclui Definir planta.
+
+6. O sistema verifica os tipos, a presença de assentos e a ausência de sessões futuras, grava a planta e a auditoria.
+
+7. A capacidade exibida corresponde às posições que não são corredor.
+
+- FA1 - Nome repetido ou dimensões fora do limite: cadastro recusado. São permitidas 1 a 26 fileiras e 1 a 40 posições por fileira.
+
+- FA2 - Todas as posições como corredor: a planta não é gravada.
+
+- FA3 - Sessão futura programada na sala: alterações da planta são impedidas.
+
+- FA4 - Alterar situação ou suporte a 3D: o gerente salva a configuração da sala. As sessões já existentes devem ser conferidas pela gerência.
+
+Requisitos especiais: O tipo de cada posição é copiado para o mapa da sessão. A dimensão da sala fica fixa após o cadastro; outra dimensão requer nova sala.
+
+Condições prévias: Gerente autenticado e nome de sala disponível.
+
+Condições posteriores: Sala e planta registradas; capacidade calculada sem corredores; auditoria gravada.
+
+Pontos de extensão: Definir planta é uma inclusão obrigatória, e não uma extensão opcional.
+
+5.4 Programar sessão (RF04 e RF12)
+
+Nome: Programar sessão
+
+Breve descrição: Agenda um filme numa sala, calcula o término, aplica uma promoção opcional e libera o mapa para venda.
+
+Ator principal: Gerente do Cinema.
+
+1. O gerente seleciona filme ativo, sala, início, formato 2D ou 3D e idioma dublado ou legendado.
+
+2. O gerente informa a inteira base ou mantém o preço padrão do formato. Pode selecionar uma promoção.
+
+3. Em uma transação, o sistema relê filme e sala e verifica licença, situação, equipamento 3D e data futura.
+
+4. O sistema calcula o término: início + trailers + duração do filme + limpeza.
+
+5. O sistema confere a disponibilidade da sala durante todo o período.
+
+6. Se há promoção selecionada, verifica sua vigência e dia da semana e calcula a inteira final. A meia é metade desse valor.
+
+7. O sistema grava sessão, preços e identificação da promoção, copia a planta para o mapa, registra auditoria e confirma a transação.
+
+- FA1 - Sobreposição: informa o período ocupado e orienta tentar após o término da sessão conflitante.
+
+- FA2 - Filme inativo ou sem licença: não programa.
+
+- FA3 - Sala inativa, em manutenção no horário ou sem equipamento 3D para o formato escolhido: não programa.
+
+- FA4 - Início passado, formato, idioma, preço ou promoção inválidos: informa o motivo e não grava.
+
+Requisitos especiais: Inteira base positiva, até R$ 10.000,00. Padrão: 2D R$ 30,00 e 3D R$ 38,00. Verificação de conflito e gravação ocorrem sob o mesmo BEGIN IMMEDIATE. Programação individual, sem lote automático.
+
+Condições prévias: Gerente autenticado; filme e sala válidos; pelo menos um assento na planta.
+
+Condições posteriores: Sessão programada, mapa criado, valores preservados e auditoria gravada.
+
+Pontos de extensão: Aplicar política promocional estende a programação quando uma promoção é selecionada. Verificar disponibilidade é uma inclusão obrigatória.
+
+5.5 Cancelar sessão (Apoio ao RF04)
+
+Nome: Cancelar sessão
+
+Breve descrição: Retira uma sessão futura da programação e libera o intervalo da sala.
+
+Ator principal: Gerente do Cinema.
+
+1. O gerente abre Sessões e escolhe Cancelar sessão.
+
+2. O gerente informa o motivo e confirma.
+
+3. Em uma transação, o sistema relê a sessão e verifica início, situação e compras vinculadas.
+
+4. As compras abertas são canceladas e suas reservas são liberadas.
+
+5. O sistema marca a sessão como cancelada, grava a auditoria e confirma.
+
+- FA1 - Há compra paga: o cancelamento é bloqueado. O gerente deve cancelar e estornar as compras primeiro, respeitando as regras de RF09.
+
+- FA2 - Sessão iniciada, inexistente ou já cancelada: informa a impossibilidade.
+
+- FA3 - Motivo vazio: a operação não é aceita.
+
+Requisitos especiais: Sessões canceladas não entram na programação pública nem no total de capacidade ofertada do relatório.
+
+Condições prévias: Gerente autenticado e sessão futura programada.
+
+Condições posteriores: Sessão cancelada e horário disponível para nova programação; histórico preservado.
+
+Pontos de extensão: Nenhum.
+
+5.6 Consultar programação (RF05)
+
+Nome: Consultar programação
+
+Breve descrição: Mostra as sessões por data, filme e sala e permite abrir o mapa de compra.
+
+Ator principal: Cliente ou Atendente de Bilheteria. A consulta é pública.
+
+1. O ator abre a programação e o sistema assume a data atual.
+
+2. O sistema cancela reservas vencidas e libera seus assentos.
+
+3. O ator pode filtrar data, filme e sala ou navegar para o dia anterior e o seguinte.
+
+4. O sistema lista sessões programadas, horário, filme, sala, formato, idioma, inteira, meia e lugares livres.
+
+5. Quando há promoção, seu nome e percentual são apresentados.
+
+6. O ator seleciona Comprar para abrir o mapa de uma sessão futura com disponibilidade.
+
+- FA1 - Nenhuma sessão: mostra mensagem para os filtros informados.
+
+- FA2 - Esgotada: informa a indisponibilidade de assentos.
+
+- FA3 - Sessão iniciada: a programação pode exibi-la para consulta, mas a venda está encerrada.
+
+- FA4 - Filtro inválido: informa o problema e retorna à programação.
+
+Requisitos especiais: Sessões canceladas ficam fora da lista pública. A expiração é verificada nas requisições, sem processo de segundo plano.
+
+Condições prévias: Nenhuma autenticação necessária.
+
+Condições posteriores: Programação consultada ou mapa aberto.
+
+Pontos de extensão: Nenhum.
+
+5.7 Comprar ingresso (RF06)
+
+Nome: Comprar ingresso
+
+Breve descrição: Reserva os lugares escolhidos e conduz o cliente à definição de meia-entrada e ao pagamento.
+
+Ator principal: Cliente ou Atendente de Bilheteria.
+
+1. O ator abre o mapa de uma sessão futura.
+
+2. Escolhe um ou mais assentos disponíveis e informa o nome do cliente.
+
+3. Em uma transação, o sistema relê a sessão e os lugares, verifica o tipo e a disponibilidade e rejeita posições repetidas.
+
+4. O sistema cria a compra aberta com uma chave privada aleatória e bloqueia os lugares por até 10 minutos, associando-os à compra.
+
+5. Um item de ingresso é registrado por assento, inicialmente como inteira. Os códigos só são utilizáveis após pagamento.
+
+6. O sistema apresenta a página privada da compra, onde o ator pode declarar meia-entrada e confirmar o pagamento.
+
+7. Após aprovação, a compra fica paga e os assentos ocupados; os ingressos são exibidos para apresentação na portaria.
+
+- FA1 - Lugar tomado por outra compra ou posição de corredor: informa os lugares indisponíveis e solicita nova escolha.
+
+- FA2 - Nenhum assento, posição de outra sessão ou nome vazio: a compra não é aberta.
+
+- FA3 - Prazo vencido: os assentos são liberados e o pagamento recusado; é preciso iniciar uma nova reserva.
+
+- FA4 - Sessão iniciada ou cancelada: não permite nova compra.
+
+- FA5 - Gateway recusa: registra a tentativa e mantém apenas o prazo original da reserva.
+
+Requisitos especiais: O cliente não cria conta: acessa a compra pela chave privada no endereço. Gerente e atendente podem localizá-la por número ou código de ingresso. Somente o nome do cliente é solicitado.
+
+Condições prévias: Sessão programada, futura e com pelo menos um assento livre.
+
+Condições posteriores: Compra paga com um ingresso por assento, ou compra aberta enquanto sua reserva permanece válida.
+
+Pontos de extensão: Selecionar assentos e Efetuar pagamento são inclusões. Aplicar meia-entrada é extensão quando declarada. A promoção já integra o preço gravado da sessão.
+
+5.8 Aplicar meia-entrada (RF07)
+
+Nome: Aplicar meia-entrada
+
+Breve descrição: Define os ingressos que utilizarão o valor de meia-entrada e recalcula o total da compra.
+
+Ator principal: Cliente ou Atendente de Bilheteria.
+
+1. O ator abre a compra ainda reservada.
+
+2. Marca quais ingressos são meia-entrada e escolhe Recalcular total.
+
+3. O sistema relê a compra e confirma que a reserva está vigente e pertence à própria compra.
+
+4. O sistema grava o tipo e o valor de cada ingresso, mantendo inteira para os demais.
+
+5. A soma dos ingressos é gravada como novo total e apresentada na tela.
+
+- FA1 - Ingresso de outra compra: recusa a alteração.
+
+- FA2 - Compra paga, cancelada ou expirada: não permite modificar os valores.
+
+- FA3 - Retirada da marcação: o ingresso retorna ao valor de inteira da sessão.
+
+Requisitos especiais: A meia é 50% da inteira vigente da sessão, inclusive quando promocional, com arredondamento em centavos. O sistema registra a declaração; a conferência do comprovante é realizada pela equipe na entrada.
+
+Condições prévias: Compra aberta com reserva vigente.
+
+Condições posteriores: Tipos dos ingressos e total atualizados sem alterar o prazo de bloqueio.
+
+Pontos de extensão: Estende Comprar ingresso no momento de definição dos tipos de ingresso.
+
+5.9 Efetuar pagamento (RF08)
+
+Nome: Efetuar pagamento
+
+Breve descrição: Simula a autorização financeira e confirma a venda de forma consistente com a reserva.
+
+Ator principal: Cliente ou Atendente de Bilheteria; Gateway de Pagamento como ator de apoio simulado.
+
+1. O ator confirma Pagar na página da compra.
+
+2. O sistema relê compra, sessão, itens e reservas dentro de uma transação.
+
+3. O sistema confere se a compra continua aberta e se todos os lugares seguem reservados por ela dentro do prazo.
+
+4. O objeto Pagamento executa a autorização simulada e recebe um identificador de transação quando aprovado.
+
+5. O sistema registra a tentativa, confirma a compra e ocupa os lugares se houver aprovação.
+
+6. O sistema grava a auditoria, confirma a transação e mostra o resultado.
+
+- FA1 - Valor terminado em ,99: o gateway recusa propositalmente, sem ocupar assentos ou emitir ingresso utilizável.
+
+- FA2 - Compra já paga ou cancelada: não gera nova aprovação.
+
+- FA3 - Reserva expirada ou pertencente a outra compra: impede a confirmação.
+
+Requisitos especiais: A autorização é local e imediata. Não há coleta de cartão, CPF ou dados de pagamento real. As tentativas recusadas são preservadas.
+
+Condições prévias: Compra aberta, sessão futura e reserva válida.
+
+Condições posteriores: Compra paga e lugares ocupados, ou tentativa recusada com compra ainda aberta no prazo original.
+
+Pontos de extensão: É inclusão de Comprar ingresso. O estorno pertence ao cancelamento, não à autorização inicial.
+
+5.10 Cancelar compra (RF09)
+
+Nome: Cancelar compra
+
+Breve descrição: Cancela integralmente uma compra, libera os assentos e registra estorno simulado quando houve aprovação.
+
+Ator principal: Cliente, Atendente de Bilheteria ou Gerente do Cinema.
+
+1. O cliente abre a página com a chave privada, ou o funcionário localiza a compra pelo número ou pelo código de um ingresso.
+
+2. O ator informa o motivo e confirma o cancelamento.
+
+3. Em uma transação, o sistema relê compra, sessão e ingressos e confere se a sessão ainda não iniciou e nenhum ingresso foi usado.
+
+4. Se a compra estiver paga, localiza a aprovação e cria um novo registro de estorno, ligado ao pagamento original.
+
+5. O sistema marca a compra cancelada com motivo e data e libera os lugares que pertencem à compra.
+
+6. O sistema grava a auditoria e confirma todas as alterações juntas.
+
+7. A página mostra a situação cancelada e conserva o histórico de aprovação e estorno.
+
+- FA1 - Já cancelada: informa a situação existente e não repete estorno ou liberação.
+
+- FA2 - Compra aberta sem aprovação: cancela a reserva sem criar estorno.
+
+- FA3 - Sessão iniciada ou algum ingresso utilizado: recusa o cancelamento.
+
+- FA4 - Motivo vazio, compra inexistente ou chave incorreta: não realiza a operação.
+
+- FA5 - Histórico de aprovação inconsistente: bloqueia a operação e orienta a conferência pela gerência.
+
+Requisitos especiais: Cancelamento da compra inteira, sem cancelamento parcial de assentos. O pagamento aprovado não é sobrescrito. Há índice que impede mais de um estorno para a mesma aprovação.
+
+Condições prévias: Acesso autorizado à compra; sessão futura e nenhum ingresso utilizado.
+
+Condições posteriores: Compra cancelada, códigos inválidos para entrada, assentos disponíveis e estorno simulado registrado quando aplicável.
+
+Pontos de extensão: Estornar pagamento estende Cancelar compra sob a condição de compra paga.
+
+5.11 Validar ingresso na entrada (RF10)
+
+Nome: Validar ingresso na entrada
+
+Breve descrição: Autoriza uma única entrada por ingresso e registra o funcionário responsável.
+
+Ator principal: Operador de Portaria ou Gerente do Cinema.
+
+1. O operador abre Portaria, seleciona a sessão e digita o código do ingresso.
+
+2. O sistema confere o perfil e abre uma transação.
+
+3. O sistema localiza ingresso, compra e sessão e verifica pagamento, situação da sessão e correspondência com a sessão selecionada.
+
+4. O sistema verifica se o ingresso ainda não foi usado e se está dentro da janela de entrada.
+
+5. O sistema grava data, hora e operador com atualização condicionada a ingresso ainda não utilizado.
+
+6. O sistema registra a auditoria e confirma a transação.
+
+7. A tela mostra Entrada autorizada e o assento. A equipe pode conferir o comprovante de meia-entrada quando necessário.
+
+- FA1 - Código inexistente: recusa e audita a tentativa.
+
+- FA2 - Compra aberta ou cancelada, ou sessão cancelada: recusa.
+
+- FA3 - Outra sessão selecionada: informa a divergência, sem consumir o ingresso.
+
+- FA4 - Já utilizado: informa data e hora do primeiro uso e recusa a reutilização.
+
+- FA5 - Fora da janela de entrada: recusa. O período vai de 30 minutos antes do início até antes do término da sessão.
+
+Requisitos especiais: Validação e auditoria usam a mesma transação. Duas leituras simultâneas do mesmo ingresso autorizam uma só entrada. A recusa é gravada antes de retornar o erro à tela.
+
+Condições prévias: Funcionário ativo com perfil portaria ou gerente; código apresentado e sessão selecionada.
+
+Condições posteriores: Ingresso utilizado e entrada auditada, ou recusa auditada sem modificar sua utilização.
+
+Pontos de extensão: Nenhum.
+
+5.12 Emitir relatório de ocupação (RF11)
+
+Nome: Emitir relatório de ocupação
+
+Breve descrição: Consulta ocupação comercial, entradas validadas e receita por sessão, sala e período.
+
+Ator principal: Gerente do Cinema.
+
+1. O gerente abre Ocupação e informa as datas inicial e final.
+
+2. Se desejar, seleciona sala e sessão. O sistema valida o período.
+
+3. O repositório retorna uma linha por sessão, incluindo sessões sem vendas.
+
+4. O sistema conta a capacidade do mapa sem corredores, os ingressos de compras pagas e os ingressos já validados.
+
+5. O sistema soma os valores dos ingressos de compras pagas e calcula a ocupação de cada sessão.
+
+6. O sistema apresenta totais de capacidade ofertada, vendas, entradas, receita e ocupação ponderada.
+
+7. O gerente pode exportar os mesmos dados em CSV; a exportação é auditada.
+
+- FA1 - Datas invertidas, inválidas ou intervalo superior a 367 dias: solicita correção.
+
+- FA2 - Nenhuma sessão nos filtros: apresenta mensagem e totais zerados.
+
+- FA3 - Sessão cancelada: aparece para conferência, mas não integra a capacidade ofertada do total.
+
+- FA4 - Reservas ou compras canceladas: não entram nos ingressos vendidos nem na receita atual.
+
+Requisitos especiais: Ocupação = vendidos / capacidade × 100. A ocupação total usa a soma de vendas dividida pela soma de capacidades, não a média simples dos percentuais. CSV em UTF-8, separado por ponto e vírgula.
+
+Condições prévias: Gerente autenticado.
+
+Condições posteriores: Relatório exibido ou arquivo CSV gerado com os filtros solicitados.
+
+Pontos de extensão: Nenhum.
+
+5.13 Aplicar política promocional (RF12)
+
+Nome: Aplicar política promocional
+
+Breve descrição: Define uma promoção percentual e aplica seus valores à programação de uma sessão elegível.
+
+Ator principal: Gerente do Cinema.
+
+1. O gerente cadastra nome, percentual, início e fim da vigência e, opcionalmente, dia da semana.
+
+2. O sistema confere os dados e grava a promoção com auditoria.
+
+3. Ao programar uma sessão, o gerente seleciona uma promoção e confirma o preço base.
+
+4. O sistema verifica se a promoção está ativa e cobre a data e o dia da semana da sessão.
+
+5. O sistema aplica o desconto à inteira base e calcula a meia como metade da inteira final.
+
+6. A sessão guarda o preço base, o preço final, o nome e o percentual aplicados, preservando-os para as compras.
+
+- FA1 - Percentual menor ou igual a zero, maior ou igual a 100, ou período invertido: o cadastro é recusado.
+
+- FA2 - Promoção inexistente, inativa ou incompatível com a data: a programação é recusada.
+
+- FA3 - Sem promoção selecionada: o preço final é a inteira base.
+
+- FA4 - Desativar: impede novas aplicações; sessões já programadas mantêm os valores gravados.
+
+Requisitos especiais: Uma promoção por sessão, sem acumular percentuais. Valores são arredondados em centavos. Exemplo: base R$ 30,00 e desconto de 20% resultam em inteira R$ 24,00 e meia R$ 12,00.
+
+Condições prévias: Gerente autenticado; para aplicar, promoção válida na data da sessão.
+
+Condições posteriores: Promoção cadastrada ou sessão programada com preços promocionais preservados.
+
+Pontos de extensão: Estende Programar sessão quando selecionada uma promoção vigente.
+
+5.14 Gerenciar usuários (Apoio ao RF01)
+
+Nome: Gerenciar usuários
+
+Breve descrição: Cadastra funcionários com um dos três perfis e permite ativar ou desativar contas.
+
+Ator principal: Gerente do Cinema.
+
+1. O gerente abre Usuários e informa nome, e-mail, senha inicial e perfil.
+
+2. O sistema verifica campos, e-mail já utilizado, tamanho da senha e perfil permitido.
+
+3. O sistema gera o hash, cadastra a conta ativa e registra auditoria.
+
+4. Para alterar a disponibilidade de uma conta, o gerente escolhe Ativar ou Desativar.
+
+5. O sistema grava a situação e a auditoria. A conta desativada perde acesso na próxima requisição.
+
+- FA1 - Dados inválidos ou e-mail duplicado: não cadastra.
+
+- FA2 - Tentativa de desativar a própria conta ou o último gerente ativo: recusa.
+
+- FA3 - Perfil sem permissão de gerência: acesso negado.
+
+Requisitos especiais: Senha inicial de 8 a 128 caracteres. Não há edição de perfil nem recuperação de senha por e-mail nesta versão.
+
+Condições prévias: Gerente autenticado.
+
+Condições posteriores: Conta cadastrada ou disponibilidade alterada com auditoria.
+
+Pontos de extensão: Nenhum.
+
+5.15 Consultar auditoria (RNF05 e apoio à gerência)
+
+Nome: Consultar auditoria
+
+Breve descrição: Permite conferir as operações e tentativas de validação registradas pelo sistema.
+
+Ator principal: Gerente do Cinema.
+
+1. O gerente abre Auditoria.
+
+2. O sistema consulta os 200 registros mais recentes, em ordem decrescente.
+
+3. A tela apresenta data e hora, usuário, origem quando disponível, ação, entidade e detalhes.
+
+4. O gerente relaciona os identificadores da auditoria às compras, ingressos e sessões quando precisa conferir uma operação.
+
+- FA1 - Sem registros: informa a ausência de eventos.
+
+- FA2 - Perfil diferente de gerente: o acesso é negado.
+
+Requisitos especiais: O limite é apenas da tela; o histórico completo permanece no banco. Não há exclusão de auditoria pela interface.
+
+Condições prévias: Gerente autenticado.
+
+Condições posteriores: Eventos consultados sem alteração de seus dados.
+
+Pontos de extensão: Nenhum.
+
+6. Diagramas de sequência
+
+Os diagramas usam os nomes das classes e dos métodos do código Python. app.py identifica a camada de rotas Flask, não uma classe fictícia chamada App. Os serviços coordenam as regras e as transações; Repositorio concentra todo SQL. A autorização simulada pertence ao objeto Pagamento.
+
+BEGIN IMMEDIATE reserva a escrita no SQLite e serializa escritores do banco. Não é um bloqueio individual de linha como SELECT FOR UPDATE. A verificação que decide a operação e a gravação correspondente ocorrem na mesma transação. Quando há falha de regra, as alterações da operação são desfeitas. Na portaria e nas falhas de credenciais, a auditoria é confirmada antes do erro retornar à tela.
+
+6.1 Autenticar usuário
+
+Figura 3 - Autenticação, tentativas e auditoria.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+6.2 Programar sessão
+
+Figura 4 - Programação sem conflito e aplicação opcional de promoção.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+6.3 Cadastrar sala e definir planta
+
+Figura 5 - Cadastro da sala e manutenção da planta.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+6.4 Comprar ingresso
+
+Figura 6 - Reserva, meia-entrada e pagamento simulado.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+6.5 Cancelar compra
+
+Figura 7 - Cancelamento com preservação da aprovação e novo estorno.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+6.6 Validar ingresso
+
+Figura 8 - Entrada única e auditoria de aceitação ou recusa.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+6.7 Emitir relatório de ocupação
+
+Figura 9 - Consulta agregada, totais e exportação.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+6.8 Aplicar política promocional
+
+Figura 10 - Cadastro e aplicação da promoção na programação.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+7. Diagrama de classes
+
+O domínio possui onze classes principais: Usuario, Filme, Sala, Assento, Sessao, SessaoAssento, Compra, Ingresso, Pagamento, Promocao e Auditoria. A tabela de tentativas de login é apoio técnico da autenticação e não exige uma classe de domínio própria. Os diagramas são divididos em recortes de programação, vendas e serviços para permitir a leitura dos atributos e das relações.
+
+A composição indica partes do histórico de uma sala, sessão ou compra: a planta, o mapa, os ingressos e os pagamentos. Filme e sessão utilizam associação, pois o filme existe independentemente da sessão. O campo estorno_de relaciona o novo pagamento de estorno à aprovação original. A promoção não precisa permanecer ativa para preservar o preço: nome e percentual são copiados para a sessão no momento da programação.
+
+A camada web usa sete serviços: ServicoAutenticacao, ServicoCadastro, ServicoSessao, ServicoCompra, ServicoPortaria, ServicoPromocao e ServicoRelatorio. Consultas simples podem chamar Repositorio diretamente. Regras que envolvem validação e várias gravações passam pelo serviço, que entrega a mesma conexão aos métodos do repositório.
+
+7.1 Domínio de programação
+
+Figura 11 - Filme, sala, planta, sessão e mapa.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+7.2 Domínio de vendas e controle
+
+Figura 12 - Compra, ingresso, pagamento, usuário, promoção e auditoria.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+7.3 Serviços de cadastro, sessão e compra
+
+Figura 13 - Rotas, serviços principais e acesso ao banco.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+7.4 Serviços de autenticação e Sprint 3
+
+Figura 14 - Autenticação, promoções, portaria e ocupação.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+8. Diagramas de atividades
+
+A compra é apresentada em dois momentos, ligados pela página privada da reserva: seleção e bloqueio de assentos, seguidos de meia-entrada e pagamento. A separação mantém os fluxos e as decisões legíveis. As raias distinguem o ator do sistema. A promoção não é escolhida novamente na compra, pois já integra a inteira da sessão.
+
+Os novos diagramas da Sprint 3 detalham cancelamento e validação. No cancelamento, apenas compras pagas passam pelo estorno. Na portaria, qualquer verificação inválida leva à recusa auditada; somente a aprovação completa marca o ingresso como utilizado. Esses fluxos utilizam as mesmas regras descritas nos casos de uso e nos diagramas de sequência.
+
+8.1 Comprar ingresso: reserva
+
+Figura 15 - Escolha de lugares e abertura da reserva.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+8.2 Comprar ingresso: pagamento
+
+Figura 16 - Meia-entrada, conferência da reserva e autorização simulada.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+8.3 Cancelar compra
+
+Figura 17 - Decisões do cancelamento e do estorno.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+8.4 Validar ingresso na entrada
+
+Figura 18 - Verificações, uso único e registro de auditoria.
+
+Fonte: Elaboração do grupo, conforme o código da Sprint 3.
+
+9. Implementação e evidências
+
+9.1 Tecnologias e execução
+
+Tabela 8 - Tecnologias da versão final
+Camada | Tecnologia
+
+Aplicação | Python 3.10 ou superior com Flask 3.1.0.
+
+Banco | SQLite, acessado pela biblioteca sqlite3 do Python.
+
+Interface | HTML com Jinja2 e CSS próprio, sem etapa de compilação do front-end.
+
+Segurança de senha | Werkzeug, dependência do Flask, para gerar e conferir o hash.
+
+Testes | unittest e bancos temporários; verificação adicional no navegador.
+
+Documentação | PlantUML para UML; geração do artigo em PDF com ReportLab.
+
+No Windows, o usuário executa iniciar.bat na pasta principal. No macOS ou Linux, executa sh iniciar.sh. Esses atalhos abrem a versão Python em http://127.0.0.1:5000. Na primeira execução é necessária internet para instalar o Flask no ambiente virtual. O banco de demonstração é criado apenas quando está vazio; um banco existente recebe a migração da Sprint 3 sem ser apagado.
+
+Tabela 9 - Usuários criados em um banco de demonstração vazio
+Perfil | E-mail | Senha
+
+Gerente | gerente@cineflow.test | cineflow123
+
+Atendente | atendente@cineflow.test | cineflow123
+
+Portaria | portaria@cineflow.test | cineflow123
+
+Em um banco da Sprint 2, o gerente deve cadastrar o operador pela tela Usuários. A atualização não insere novas contas de exemplo em um banco já utilizado. A chave da sessão é gerada em python/instance/chave_sessao ou pode ser fornecida por CINEFLOW_SECRET. CINEFLOW_TRAILERS e CINEFLOW_LIMPEZA permitem ajustar os tempos de ocupação da sala.
+
+9.2 Organização em camadas
+
+Tabela 10 - Arquivos e responsabilidades
+Arquivo ou pasta | Responsabilidade
+
+python/app.py | Receber requisições, conferir perfil e CSRF, converter campos, chamar serviços ou consultas e renderizar as telas. A função criar_app permite usar bancos isolados nos testes.
+
+python/servicos.py | Aplicar regras de cadastro, autenticação, sessão, compra, promoção, portaria e relatório; coordenar as transações.
+
+python/repositorio.py | Concentrar SQL, consultas, mapeamento para objetos e migração aditiva. O contexto transacao faz commit ou rollback e fecha a conexão.
+
+python/modelos.py | Classes de domínio e regras locais: senha, licença, capacidade, disponibilidade, meia, elegibilidade da promoção e gateway simulado.
+
+python/templates | Telas Jinja2 com navegação por perfil, formulários e CSS simples.
+
+python/dados_demo.py | Criar exemplos em banco vazio ou recriar dados por comando explícito, salvando antes uma cópia consistente do banco anterior.
+
+python/testes e python/docs | Testes, resultado da validação, fontes UML, imagens e capturas da aplicação.
+
+9.3 Modelo de dados e atualização do banco
+
+Tabela 11 - Tabelas utilizadas
+Tabela | Conteúdo e mudança relevante
+
+usuarios | Nome, e-mail, senha em hash, perfil e situação; aceita gerente, atendente e portaria.
+
+filmes | Título, gênero, duração, classificação, licença e situação.
+
+salas | Grade, situação, equipamento 3D e previsão de liberação de manutenção.
+
+assentos | Posições da planta com tipo padrão, acessível ou corredor.
+
+sessoes | Filme, sala, horários, formato, idioma, situação e cópia dos preços e da promoção aplicada.
+
+sessao_assentos | Mapa por sessão, cópia do tipo de posição, estado, prazo e identificação da compra que possui a reserva.
+
+compras | Cliente, total, situação, data de abertura, chave privada, motivo e data de cancelamento.
+
+ingressos | Compra, posição, tipo, valor, código único e dados de uso na portaria.
+
+pagamentos | Cada tentativa e cada estorno. estorno_de referencia a aprovação, com índice único para impedir estorno duplicado.
+
+promocoes | Nome, percentual, vigência, dia da semana opcional e situação.
+
+auditoria | Ação, entidade, usuário, detalhes, origem e instante do evento.
+
+tentativas_login | Falhas por e-mail e origem na janela de um minuto.
+
+A migração usa criação de tabelas ausentes e adição das novas colunas, com valores padrão compatíveis com a Sprint 2. Compras antigas recebem chave privada e reservas ainda abertas são associadas às compras correspondentes. A inicialização pode ser repetida sem duplicar dados. Um teste específico constrói o esquema antigo, aplica a migração duas vezes e verifica que compra, valor e reserva foram preservados.
+
+9.4 Testes automatizados
+
+A verificação final executou 77 testes automatizados, todos aprovados. Os 26 testes das Sprints 1 e 2 foram mantidos e as novas verificações cobrem cancelamento, estorno, portaria, promoções, relatório, migração, autenticação, permissões e proteção dos formulários. Cada teste usa um banco temporário próprio; nenhum depende do banco de demonstração.
+
+Tabela 12 - Grupos de testes executados
+Grupo | Quantidade | Cobertura verificada
+
+Compra | 11 | Reserva, total, meia, autorização, recusa e assentos válidos.
+
+Gateway | 2 | Aprovação e recusa de valores terminados em ,99.
+
+Modelos | 6 | Capacidade, planta, meia, licença, código e disponibilidade.
+
+Programação | 7 | Término, mapa, sobreposição, datas, licença e preço.
+
+Autenticação | 4 | Janela de falhas, origem, usuário inativo e proteção da gerência.
+
+Cancelamento | 8 | Estorno, reservas, repetição, revenda, uso anterior e simultaneidade.
+
+Portaria | 9 | Entrada única, sessão, pagamento, horário, perfil e disputas concorrentes.
+
+Promoções e ocupação | 8 | Vigência, dia da semana, preço preservado, filtros, vendas e total ponderado.
+
+Regressões e migração | 13 | Reserva antiga, pagamento repetido, dupla reserva, planta, 3D e banco legado.
+
+Fluxos web | 9 | CSRF, chave privada, Unicode inválido, perfis, telas, CSV e compra completa.
+
+Foram testadas disputas com duas operações simultâneas: reserva do mesmo assento, pagamento da mesma compra, dois cancelamentos, duas validações e cancelamento contra entrada. O resultado esperado é uma só reserva, aprovação, entrada ou estorno, conforme o caso, sem deixar uma compra cancelada com ingresso utilizado. A validação não mede capacidade de carga de produção; verifica a consistência dessas regras no SQLite local.
+
+Comando no Windows após a primeira inicialização: cd python e .venv\Scripts\python -m unittest discover -s testes -v. Em macOS/Linux: cd python e ./.venv/bin/python -m unittest discover -s testes -v. O registro completo do resultado está em python/docs/resultado_testes.txt.
+
+9.5 Verificação no navegador e rastreabilidade
+
+O fluxo foi conferido em navegador Chromium com a aplicação Flask em execução e banco de demonstração separado. Foram verificadas 16 situações: cadastro de promoção, programação com desconto, reserva pública, meia promocional, pagamento, cancelamento e estorno, entrada autorizada, recusa de reutilização, recusa de compra cancelada, impedimento de cancelamento após uso, relatório e CSV, auditoria, usuários, planta, controle de perfil e layout móvel.
+
+Tabela 13 - Rastreabilidade entre requisito, implementação e evidência
+Requisito | Ponto principal do código | Evidência de validação
+
+RF01 | ServicoAutenticacao; controle de perfil nas rotas | TestAutenticacao e TestWeb; login, três perfis e acesso negado.
+
+RF02 | ServicoCadastro.salvar_filme e excluir_filme | Validações de cadastro; tela de manutenção e auditoria.
+
+RF03 | ServicoCadastro.salvar_sala e definir_planta | TestModelos e TestRegressoes; planta com acessibilidade e corredor no navegador.
+
+RF04 | ServicoSessao.programar e cancelar | TestProgramarSessao e TestRegressoes; programação com promoção no navegador.
+
+RF05 | Rota / e Repositorio.listar_sessoes | Consulta com filtros e conferência de disponibilidade; navegador em duas larguras.
+
+RF06 | ServicoCompra.abrir | TestComprarIngresso e TestRegressoes; disputa de reserva e fluxo público.
+
+RF07 | ServicoCompra.definir_meias | TestComprarIngresso e TestPromocoesRelatorio; compra de inteira + meia.
+
+RF08 | ServicoCompra.pagar e Pagamento.autorizar | TestGatewaySimulado, TestComprarIngresso e pagamento no navegador.
+
+RF09 | ServicoCompra.cancelar | TestCancelamento; cancelamento com aprovação preservada e novo estorno.
+
+RF10 | ServicoPortaria.validar | TestPortaria; entrada aceita, reutilização e compra cancelada recusadas.
+
+RF11 | ServicoRelatorio.ocupacao e Repositorio.relatorio_ocupacao | TestPromocoesRelatorio e TestWeb; relatório e arquivo CSV conferidos.
+
+RF12 | ServicoPromocao e ServicoSessao.programar | TestPromocoesRelatorio; cadastro e programação com desconto no navegador.
+
+9.6 Capturas da versão final
+
+As figuras seguintes foram obtidas no fluxo de verificação, com dados fictícios. A compra demonstrada usa inteira promocional de R$ 24,00 e meia de R$ 12,00. A compra cancelada gera estorno de R$ 24,00. No relatório, permanecem dois ingressos pagos e uma entrada, resultando em 5% de ocupação em uma sala com 40 lugares e R$ 36,00 de receita atual.
+
+9.6.1 Programação pública
+
+Figura 19 - Programação com promoção, preços e disponibilidade.
+
+Fonte: Captura da aplicação em execução, em 27/11/2026.
+
+9.6.2 Políticas promocionais
+
+Figura 20 - Promoções cadastradas e formulário de vigência e percentual.
+
+Fonte: Captura da aplicação em execução, em 27/11/2026.
+
+9.6.3 Compra e meia promocional
+
+Figura 21 - Uma inteira e uma meia sobre o preço promocional: total R$ 36,00.
+
+Fonte: Captura da aplicação em execução, em 27/11/2026.
+
+9.6.4 Ingressos emitidos
+
+Figura 22 - Códigos únicos emitidos após a aprovação do pagamento.
+
+Fonte: Captura da aplicação em execução, em 27/11/2026.
+
+9.6.5 Cancelamento com estorno
+
+Figura 23 - Aprovação original e estorno separados no histórico.
+
+Fonte: Captura da aplicação em execução, em 27/11/2026.
+
+9.6.6 Entrada autorizada
+
+Figura 24 - Portaria registra utilização e informa o assento.
+
+Fonte: Captura da aplicação em execução, em 27/11/2026.
+
+9.6.7 Reutilização recusada
+
+Figura 25 - O mesmo código não autoriza uma segunda entrada.
+
+Fonte: Captura da aplicação em execução, em 27/11/2026.
+
+9.6.8 Ocupação por sessão
+
+Figura 26 - Duas vendas, uma entrada, 5% de ocupação e R$ 36,00 de receita.
+
+Fonte: Captura da aplicação em execução, em 27/11/2026.
+
+9.6.9 Auditoria
+
+Figura 27 - Consulta gerencial com cadastros, exportação e validação de ingressos.
+
+Fonte: Captura da aplicação em execução, em 27/11/2026.
+
+9.6.10 Planta de assentos
+
+Figura 28 - Exemplo com posição acessível, corredor e assento padrão.
+
+Fonte: Captura da aplicação em execução, em 27/11/2026.
+
+9.6.11 Interface em tela menor
+
+A programação e o mapa foram conferidos em 390 × 844 pixels. Conteúdos largos utilizam rolagem dentro da tabela ou do mapa, preservando a largura da página e a posição física das fileiras.
+
+10. Validação final e limitações
+
+10.1 Conferência da solicitação da Sprint 3
+
+Tabela 14 - Materiais da entrega final e responsabilidades restantes
+Item do enunciado | Estado nesta revisão
+
+Requisitos funcionais e não funcionais atualizados | Consolidados na seção 3 e relacionados à implementação e às evidências da seção 9.
+
+Diagrama e especificação de casos de uso atualizados | Recortes da seção 4 e especificações da seção 5, com RF09 a RF12 e apoios gerenciais.
+
+Diagramas de sequência atualizados | Oito fluxos da seção 6, incluindo as funcionalidades da Sprint 3.
+
+Diagrama de classes atualizado | Domínio e serviços da seção 7; fontes PlantUML no repositório.
+
+Diagramas de atividades atualizados | Compra, cancelamento e validação na seção 8.
+
+Implementação final | Versão Python com RF01 a RF12, testes aprovados, fontes UML e capturas.
+
+Vídeo com participação do grupo | Ainda deve ser gravado pelo grupo. Roteiro e sequência de demonstração no Apêndice A.
+
+Postagem no LEX e apresentação | Responsabilidade do grupo. O enunciado fixa 03/12 para a Sprint 3 e exige participação na apresentação.
+
+10.2 Limitações assumidas
+
+- Pagamento e estorno são simulações locais. Não existe integração com adquirente, cartão ou serviço de cobrança.
+
+- O ingresso é validado por código digitado. Leitura por câmera, QR Code, envio por e-mail e aplicativo nativo ficam fora desta implementação.
+
+- A programação é feita sessão a sessão. O lote de até duas semanas, descrito como possibilidade em versão anterior, não faz parte da entrega Python.
+
+- O catálogo mantém os dados necessários à programação. Título original, sinopse e distribuidora não possuem campos próprios nesta versão.
+
+- A planta permite tipos de posição, mas as dimensões da sala não são alteradas depois do cadastro; uma nova dimensão requer nova sala. A desativação substitui a remoção física de salas pela interface.
+
+- Não há cancelamento parcial de uma compra nem estorno automático em massa ao cancelar sessão. Compras pagas precisam ser canceladas individualmente antes.
+
+- Contas podem ser cadastradas, ativadas e desativadas. Alteração de perfil, redefinição de senha e recuperação por e-mail não foram implementadas.
+
+- A expiração é aplicada nas requisições; não há processo permanente de limpeza. Toda operação de pagamento reconfere o prazo e a posse da reserva.
+
+- A tela de auditoria mostra os 200 eventos mais recentes. Paginação completa, políticas de retenção, implantação HTTPS e testes de carga de produção ficam como evolução.
+
+Esses limites não impedem a demonstração dos doze requisitos funcionais do Product Backlog, mas delimitam os fluxos de apoio e a infraestrutura que podem ser afirmados como presentes no protótipo. Não se atribui à versão final uma funcionalidade que existe apenas na implementação Laravel anterior ou em uma especificação futura.
+
+10.3 Resultado
+
+A Sprint 3 fecha o ciclo de uma sessão no protótipo: a gerência programa com preços e promoção, o cliente compra com escolha de assento e meia, a bilheteria cancela com estorno simulado, a portaria valida uma única entrada e o gerente consulta ocupação e histórico. Os 77 testes automatizados e as verificações no navegador sustentam as regras apresentadas. O material técnico está consolidado para a entrega; o vídeo e o envio ao LEX permanecem como atividades do grupo.
+
+Apêndice A. Roteiro sugerido para o vídeo
+
+O enunciado solicita vídeo na Sprint 3 e participação dos integrantes. O roteiro a seguir é uma sugestão de organização, sem duração obrigatória indicada no enunciado. Deve ser gravado pelo grupo com a aplicação em execução e o artigo final disponível. A sugestão distribui falas para que todos apresentem uma parte do trabalho.
+
+Tabela 15 - Sequência sugerida de gravação
+Tempo sugerido | Responsável sugerido | Demonstração e fala
+
+0:00 a 0:45 | Henrique | Apresentar grupo, disciplina, objetivo do CineFlow e as funcionalidades distribuídas nas três sprints.
+
+0:45 a 1:45 | Henrique | Mostrar papéis Scrum, quadro do projeto e repositório. Abrir o diagrama de casos de uso e explicar o que a Sprint 3 acrescentou.
+
+1:45 a 3:15 | Renan | Entrar como gerente, mostrar filme, sala e promoção. Programar uma sessão com desconto e explicar inteira e meia.
+
+3:15 a 4:45 | Renan | Na programação pública, reservar dois assentos, marcar uma meia e pagar. Mostrar códigos e valor total; mencionar a reserva de 10 minutos.
+
+4:45 a 5:45 | Vinicius | Criar outra compra, pagar e cancelar antes da sessão. Mostrar aprovação e estorno separados e o assento liberado.
+
+5:45 a 6:45 | Vinicius | Entrar como portaria e validar um ingresso da primeira compra. Repetir o código e mostrar a recusa de reutilização.
+
+6:45 a 7:45 | Henrique ou Renan | Abrir ocupação e auditoria. Explicar a diferença entre vendidos e entradas, a exclusão da compra cancelada e a exportação CSV.
+
+7:45 a 9:00 | Todos | Apresentar as camadas e os diagramas principais, mostrar o resultado dos testes e mencionar os limites do protótipo. Encerrar identificando a contribuição de cada integrante.
+
+Preparação: fechar o servidor e recriar os dados de demonstração, se desejado, pelo script de reset com confirmação. A primeira sessão começa cerca de 15 minutos após a geração, permitindo comprar e validar dentro da janela de entrada. Se a gravação demorar, usar uma sessão futura próxima, sem alterar artificialmente o relógio. Guardar os endereços privados das compras para retornar a elas durante a demonstração.
+
+Conferência antes do envio: confirmar que o áudio e a tela estão legíveis; que cada integrante participou; que as telas demonstradas correspondem ao código entregue; que o PDF, o código e o vídeo são as versões finais; e que a postagem no LEX atende ao prazo informado pelo professor.
+
+Apêndice B. Execução e manutenção dos exemplos
+
+- Instalar Python 3.10 ou superior e executar iniciar.bat na pasta principal do CineFlow, ou sh iniciar.sh em macOS/Linux.
+
+- Entrar como gerente, atendente ou portaria usando as contas de demonstração da seção 9.1, em banco vazio. Em banco antigo, criar o operador na tela Usuários.
+
+- Utilizar os menus correspondentes ao perfil. O cliente usa a programação sem login e precisa guardar a chave do endereço da compra.
+
+- Para validar, selecionar a sessão correta e apresentar um ingresso pago, ainda não utilizado, dentro da janela de entrada.
+
+- Para cancelar, usar a página privada ou Buscar compra na bilheteria e informar um motivo. A sessão não pode ter iniciado e nenhum ingresso da compra pode ter sido utilizado.
+
+- Para recriar exemplos, encerrar o servidor e executar resetar-dados.bat ou sh resetar-dados.sh. Confirmar apenas quando quiser substituir os dados atuais. O banco anterior é salvo em python/instance/backups.
+
+- Para rodar os testes, usar o comando da seção 9.4. Os testes criam bancos temporários e não reutilizam as compras da apresentação.
+
+Os arquivos .puml permitem revisar os diagramas no PlantUML. As imagens utilizadas no artigo ficam junto das fontes em python/docs/diagramas. O gerador deste artigo e o texto extraído da versão final permanecem em docs/entrega_sprint3. Para regenerar o PDF a partir do fonte, são necessárias as bibliotecas ReportLab e Pillow, que são dependências da documentação, não da aplicação Flask.
+
+Referências e materiais do projeto
+
+1. GRUPO CINEFLOW. CineFlow: Sistema de gestão de cinema. Projeto de Documentação e Implementação, entrega da Sprint 2. Documento fornecido pelo grupo, versão de 12/11/2026.
+
+2. LABORATÓRIO DE ENGENHARIA DE SOFTWARE. Projeto: Documentação e Implementação. Enunciado fornecido no arquivo Trabalho_LES_G2.pdf, com critérios das Sprints 1, 2 e 3.
+
+3. PLANTUML. Downloads e documentação da ferramenta. Disponível em: https://plantuml.com/en/download. Acesso em: 27 nov. 2026. Diagramas desta revisão gerados com PlantUML 1.2026.10.
+
+4. CINEFLOW. Código-fonte local da versão Python, testes e fontes UML, consolidados em 27/11/2026. Repositório informado pelo grupo: https://github.com/hmkayser-ops/cineflow.
+
+5. CINEFLOW. Quadro de acompanhamento informado na Sprint 2. Disponível em: https://trello.com/b/UfDQUy2Y. O fechamento do quadro deve ser conferido pelo grupo.

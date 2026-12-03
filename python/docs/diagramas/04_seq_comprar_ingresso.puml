@@ -1,77 +1,61 @@
-@startuml seq_comprar_ingresso
+@startuml 04_seq_comprar_ingresso
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
 skinparam shadowing false
-skinparam defaultFontName Helvetica
-skinparam defaultFontSize 13
+skinparam backgroundColor white
+skinparam roundcorner 0
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
 skinparam sequence {
-  ParticipantBackgroundColor #FFFFFF
-  ParticipantBorderColor #333333
-  ActorBackgroundColor #FFFFFF
-  ActorBorderColor #333333
-  LifeLineBorderColor #999999
-  GroupBorderColor #888888
-  GroupBackgroundColor #F5F4F1
-  ArrowColor #333333
+ ParticipantBackgroundColor #F1F1F1
+ LifeLineBorderColor #777777
 }
-autonumber "<b>0."
-title Diagrama de sequência – Comprar ingresso (RF06, RF07 e RF08)
-
-actor "Cliente" as C
-participant "App" as A
-participant "ServicoCompra" as S
-participant "Repositorio" as R
-participant "SessaoAssento" as SA
-participant "Compra" as CO
-participant "Ingresso" as I
-participant "Pagamento" as P
-
-C -> A : GET /sessao/{id}/comprar
-A -> R : mapa_da_sessao(id)
-R --> A : lista de SessaoAssento
-A -> SA : disponivel(agora) para cada lugar
-SA --> A : livre ou não
-A --> C : mapa com livres, reservados e vendidos
-
-C -> A : POST com os assentos e o nome
-A -> S : abrir(sessao, ids, cliente)
-S -> R : conectar() e BEGIN IMMEDIATE
-note right of S : a transação trava as linhas dos assentos,\nentão dois clientes não pegam o mesmo lugar
-S -> S : confere se todos seguem disponíveis
-
-alt algum assento foi tomado
-  S -> R : ROLLBACK
-  S --> A : ErroDeRegra com os assentos perdidos
-  A --> C : avisa e recarrega o mapa
-else todos disponíveis
-  S -> SA : status "bloqueado" e bloqueado_ate = agora + 10 min
-  S -> CO : cria a Compra com status "aberta"
-  S -> I : gerar_codigo() para cada assento
-  S -> R : COMMIT
-  S --> A : Compra
-  A --> C : resumo com o prazo da reserva
+skinparam usecase {
+ BackgroundColor #F4F4F4
+ BorderColor #555555
+}
+skinparam class {
+ BackgroundColor #FAFAFA
+ BorderColor #555555
+}
+hide footbox
+actor Cliente as C
+participant "app.py" as Web
+participant ServicoCompra as S
+participant Repositorio as R
+participant Pagamento as P
+C -> Web : escolher assentos e informar nome
+Web -> S : abrir(sessao, ids, nome)
+group transação da reserva
+S -> R : buscar_sessao() / buscar_lugares()
+S -> S : conferir início, tipos e disponibilidade
+S -> R : criar_compra(token aleatório)
+S -> R : reservar_lugares(ids, compra_id, prazo)
+S -> R : criar_ingresso() por assento
+S -> R : auditar(abrir) / commit
 end
-
-C -> A : marca os ingressos de meia-entrada
-A -> S : definir_meias(compra, ids)
-S -> S : meia = metade da inteira da sessão
-S -> CO : atualiza o total
-S --> A : total
-A --> C : total recalculado
-
-C -> A : confirma o pagamento
-A -> S : pagar(compra)
-S -> P : cria Pagamento com status "pendente"
+S --> Web : Compra
+Web --> C : endereço privado da compra
+opt meia-entrada
+ C -> Web : selecionar ingressos de meia
+ Web -> S : definir_meias(compra, ids)
+ S -> R : verificar reserva e recalcular valores
+end
+C -> Web : pagar
+Web -> S : pagar(compra)
+group transação do pagamento
+S -> R : reler compra, sessão e reservas
 S -> P : autorizar()
-P -> P : gateway simulado decide
-
-alt pagamento aprovado
-  P --> S : verdadeiro e transacao_id
-  S -> SA : status "ocupado"
-  S -> CO : status "paga"
-  S --> A : Pagamento aprovado
-  A --> C : ingressos com os códigos
-else pagamento recusado
-  P --> S : falso
-  S --> A : Pagamento recusado
-  A --> C : motivo; assentos seguem reservados até o prazo
+P --> S : aprovado ou recusado
+S -> R : salvar_pagamento()
+opt aprovado
+ S -> R : confirmar_compra()
 end
+S -> R : auditar() / commit
+end
+S --> Web : Pagamento
+Web --> C : ingressos ou recusa
+note over S,R : Reserva vencida, alheia ou finalizada impede pagamento.
 @enduml
